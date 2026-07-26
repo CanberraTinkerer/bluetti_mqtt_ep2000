@@ -298,7 +298,6 @@
             "mask": 3,
             "type": "enum",
             "values": ["Disabled", "Enabled"],
-            "device_class": "lock",
             "notes": "CORRECT - part of IOT module bits - 0 for me.  0=Disabled, 1=Enabled"
           },
           {
@@ -689,7 +688,7 @@
             "len": 352, "count_offset": 0, "start_offset": 1, "block_regs": 7,
             "outputs": [
               { "reg_offset": 0, "name": "Phase Work Status", "notes": "e.g., 3 = active/normal" },
-              { "reg_offset": 1, "name": "Phase Output Power", "unit": "W", "device_class": "power", "signed": true },
+              { "reg_offset": 1, "name": "Phase Output Power", "unit": "W", "device_class": "power", "signed": true, "notes": "positive = output, negative=internal use" },
               { "reg_offset": 2, "name": "Phase Output Voltage", "unit": "V", "scale": 1, "device_class": "voltage" },
               { "reg_offset": 3, "name": "Phase Output Current", "unit": "A", "scale": 1, "device_class": "current", "signed": true }
             ]
@@ -1378,7 +1377,23 @@
 	{
         "type": "calculated",
         "name": "total_DC_PV",
-        "calculation": "abs(sum(regs(1212, 1220)))"
+        "calculation": "abs(sum(regs(1212, 1220)))",
+		"device_class": "power",
+		"unit": "W"
+    },
+	{
+        "type": "calculated",
+        "name": "total_AC_PV",
+        "calculation": "abs(sum(regs(1228, 1236, 1244)))",
+		"device_class": "power",
+		"unit": "W"
+    },
+	{
+        "type": "calculated",
+        "name": "total_PV",
+        "calculation": "abs(sum(regs(1212, 1220, 1228, 1236, 1244)))",
+		"device_class": "power",
+		"unit": "W"
     },
 	{
         "type": "calculated",
