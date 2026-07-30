@@ -826,7 +826,7 @@ def process_and_publish(command_info: Dict[str, Any], data: bytes, device_name: 
                         # Publish the value
                         slave_suffix = f"_s{slave_id}" if slave_id != 1 else ""
                         trigger_suffix = f"_t{trigger_val}" if trigger_reg is not None else ""
-                        state_topic = f"bluetti_debugger/{device_name}/{block_reg}{slave_suffix}{trigger_suffix}/state"
+                        state_topic = f"bluetti_{device_name}/{block_reg}{slave_suffix}{trigger_suffix}/state"
                         
                         # Apply subtract if specified
                         subtract_val = array_outputs[0].get('subtract', 0) if array_outputs else 0
@@ -880,7 +880,7 @@ def process_and_publish(command_info: Dict[str, Any], data: bytes, device_name: 
                         
                         if unique_id not in DISCOVERED_DYNAMIC_REGS:
                             discovery_topic = f"homeassistant/sensor/{unique_id}/config"
-                            state_topic = f"bluetti_debugger/{device_name}/{block_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
+                            state_topic = f"bluetti_{device_name}/{block_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
                             
                             payload = {
                                 "name": f"{block_reg} {output['name']}",
@@ -1002,7 +1002,7 @@ def process_and_publish(command_info: Dict[str, Any], data: bytes, device_name: 
             if polled_data is not None:
                 polled_data[display_reg] = value
 
-            state_topic = f"bluetti_debugger/{device_name}/{display_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
+            state_topic = f"bluetti_{device_name}/{display_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
             
             field_def = "dynamic" if (command_info.get('type') == 'processed_block' or command_info.get('is_dynamic')) else "static"
             
@@ -1113,7 +1113,7 @@ def process_calculated_fields(
             unique_id = f"{device_name}_{name.replace(' ', '_').lower()}"
             if unique_id not in DISCOVERED_DYNAMIC_REGS:
                 discovery_topic = f"homeassistant/sensor/{unique_id}/config"
-                state_topic = f"bluetti_debugger/{device_name}/calculated/{name.replace(' ', '_').lower()}/state"
+                state_topic = f"bluetti_{device_name}/calculated/{name.replace(' ', '_').lower()}/state"
                 payload = {
                     "name": name,
                     "state_topic": state_topic,
@@ -1137,7 +1137,7 @@ def process_calculated_fields(
                 DISCOVERED_DYNAMIC_REGS.add(unique_id)
                 print(f"Sent discovery for calculated field {name}")
 
-        state_topic = f"bluetti_debugger/{device_name}/calculated/{name.replace(' ', '_').lower()}/state"
+        state_topic = f"bluetti_{device_name}/calculated/{name.replace(' ', '_').lower()}/state"
         state_payload = {
             "value": final_value,
             "name": name,
@@ -1165,7 +1165,7 @@ def _handle_dynamic_discovery(discovery_info, device_name, block_reg, slave_id, 
         
         if unique_id not in DISCOVERED_DYNAMIC_REGS:
             discovery_topic = f"homeassistant/sensor/{unique_id}/config"
-            state_topic = f"bluetti_debugger/{device_name}/{display_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
+            state_topic = f"bluetti_{device_name}/{display_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
             
             payload = {
                 "name": f"{display_reg} {output['name']}",
@@ -1204,7 +1204,7 @@ def publish_invalid(command_info: Dict[str, Any], device_name: str, mqtt_client:
         slave_suffix = f"_s{slave_id}" if slave_id != 1 else ""
         trigger_suffix = f"_t{trigger_val}" if trigger_reg is not None else ""
         topic_suffix = f".{output.get('offset', 0)}" if is_split else ""
-        state_topic = f"bluetti_debugger/{device_name}/{register}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
+        state_topic = f"bluetti_{device_name}/{register}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
         state_payload = {
             "value": None,
             "PossibleName": output['name'],
@@ -1599,12 +1599,13 @@ async def async_main():  # noqa: C901
                 print("No devices found. Retrying in 60 seconds...")
                 await asyncio.sleep(60)
 
-        display_name = f"{device.type} {device.sn} debug"
+        display_name = f"{device.type} {args.device_id}" if device else f"EP2000 {args.device_id}"
         print(f"Connecting to {display_name} at {device.address}...")
         client = BluetoothClient(device.address, device_name=display_name, debug_logging=args.debug)
         client_task = asyncio.create_task(client.run())
         device_type_prefix = device.type.lower() if device and hasattr(device, "type") and device.type else "ep2000"
         device_name = f"{device_type_prefix}_{args.device_id}"
+
 
 
         last_config_mtime = 0
@@ -1664,7 +1665,7 @@ async def async_main():  # noqa: C901
                             id_suffix = get_id_suffix(output, is_split)
                             unique_id = f"{device_name}_{display_reg.replace('.', '_')}{id_suffix}{slave_suffix}{trigger_suffix}"
                             discovery_topic = f"homeassistant/sensor/{unique_id}/config"
-                            state_topic = f"bluetti_debugger/{device_name}/{display_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
+                            state_topic = f"bluetti_{device_name}/{display_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
 
                             payload = {
                                 "name": f"{display_reg} {output_name}",
