@@ -13,13 +13,18 @@ import asyncio
 import json
 import struct
 import os
+import sys
 import time
 import logging
 import hashlib
 import re
+import signal
 from datetime import datetime
 from argparse import ArgumentParser, Namespace
 from typing import Any, Dict, List, Optional, Set, cast
+
+from bluetti_mqtt.config import resolve_config
+
 
 import paho.mqtt.client as mqtt
 from bleak.exc import BleakError
@@ -1234,7 +1239,8 @@ async def poll_device_registers(
     device_address: str,
     slave_switch_delay: float = 0.8,
     disconnect_on_slave_change: bool = False,
-    max_group_size: int = 32,
+    max_group_size: int = 250,
+    max_gap: int = 20,
     force_protocol: Optional[str] = None,
     debug_logging: bool = False,
     plaintext_slaves: Set[int] = set(),
@@ -1257,6 +1263,7 @@ async def poll_device_registers(
         slave_switch_delay: Delay when switching slave IDs
         disconnect_on_slave_change: Whether to disconnect/reconnect on slave changes
         max_group_size: Maximum registers per Modbus read command
+        max_gap: Maximum register gap allowed in a group
 
     Returns:
         Duration of the polling operation in seconds
@@ -1281,42 +1288,10 @@ async def poll_device_registers(
     if plaintext_slaves:
         logging.info(f"Forcing plaintext for slaves: {sorted(plaintext_slaves)}")
 
-    # --- SESSION KEEP-ALIVE (App Mimicry) ---
-    # Replicate the official app routine to prevent the device from entering low-power mode
-    # and clearing the peripheral registers (Slave 41, Slave 0).
-    # The following heartbeat writes are disabled to avoid extra register writes:
-    #  (190, 1, 1), (30001, 1, 0), (21000, 6, 1)
-    # if device_protocol == "v2":
-    #     print("Refreshing Session Lock (Keep-Alive Heartbeat)...")
-    #     heartbeats = [
-    #         (190, 1, 1),     # 1. Master Session Lock (Slave 1)
-    #         (30001, 1, 0),   # 2. Global Mesh Refresh (Broadcast 0 - No Response)
-    #         (21000, 6, 1)    # 3. Peripheral Refresh (Slave 1)
-    #     ]
-    #     for reg, val, sid in heartbeats:
-    #         try:
-    #             cmd = WriteSingleRegister(reg, val, slave_id=sid)
-    #             if sid == 0:
-    #                 # Broadcast writes often don't return a response.
-    #                 # We await the future with a short timeout to "retrieve" any potential
-    #                 # exception (like Modbus Error 2) to avoid asyncio warnings.
-    #                 future = await client.perform(cmd)
-    #                 try:
-    #                     await asyncio.wait_for(future, timeout=0.5)
-    #                 except (asyncio.TimeoutError, Exception):
-    #                     pass
-    #                 await asyncio.sleep(0.1)
-    #             else:
-    #                 future = await client.perform_with_fallback(cmd, device_protocol)
-    #                 await future
-    #         except Exception as e:
-    #             logging.debug(f"Heartbeat write to {reg} ignored: {e}")
-    #     
-    #     await asyncio.sleep(0.5) # Wait for Inverter to bridge the refresh
-
     # Group commands for polling
     commands_for_grouping = [c for c in commands_to_poll if 'reg' in c]
-    grouped_commands = group_commands(commands_for_grouping, max_group_size=max_group_size)
+    grouped_commands = group_commands(commands_for_grouping, max_gap=max_gap, max_group_size=max_group_size)
+
 
     # Start the timer
     start_time = time.perf_counter()
@@ -1351,26 +1326,23 @@ async def poll_device_registers(
                     await asyncio.sleep(0.1)
                 print("Reconnected.")
             else:
-                print(f"Switching from Slave {previous_slave_id} to {slave_id}, sleeping for {slave_switch_delay}s...")
-                await asyncio.sleep(slave_switch_delay)
+                effective_switch_delay = slave_switch_delay if device_protocol != "v1" else min(slave_switch_delay, 0.1)
+                if effective_switch_delay > 0:
+                    await asyncio.sleep(effective_switch_delay)
 
-                # Perform a lightweight slave validation read using a stable model or BMU register.
-                validation_reg = get_slave_validation_register(group)
-                print(f"  Performing slave validation read for Slave {slave_id} at register {validation_reg}...")
-                validation_cmd = build_slave_validation_command(group, device_protocol, client)
-                validation_success = False
-                try:
-                    future = await client.perform(validation_cmd)
-                    await future
-                    validation_success = True
-                except BadConnectionError as e:
-                    if not validation_success:
-                        print(f"  Slave validation read ignored: {e}")
-                except Exception as e:
-                    print(f"  Slave validation read ignored: {e}")
-                await asyncio.sleep(0.05)
+                # Perform a lightweight slave validation read for V2 protocol
+                if device_protocol != "v1":
+                    validation_reg = get_slave_validation_register(group)
+                    validation_cmd = build_slave_validation_command(group, device_protocol, client)
+                    try:
+                        future = await client.perform(validation_cmd)
+                        await future
+                    except Exception as e:
+                        logging.debug(f"Slave validation read ignored: {e}")
+                    await asyncio.sleep(0.05)
 
         previous_slave_id = slave_id
+
 
         # --- PAGINATION LOGIC --- 
         p_selector = group.get('pagination_selector')
@@ -1385,7 +1357,7 @@ async def poll_device_registers(
                 # 1. Write Page 1 to trigger the count
                 trigger_cmd = WriteSingleRegister(p_selector, 1, slave_id=p_slave)
                 await (await client.perform_with_fallback(trigger_cmd, device_protocol))
-                await asyncio.sleep(0.8)
+                await asyncio.sleep(0.2)
 
                 # 2. Read the Page Count register
                 read_count_cmd = ReadHoldingRegisters(p_count_reg, 1, slave_id=p_slave)
@@ -1411,9 +1383,10 @@ async def poll_device_registers(
                 page_trigger = WriteSingleRegister(p_selector, page_idx, slave_id=p_slave)
                 try:
                     await (await client.perform_with_fallback(page_trigger, device_protocol))
-                    await asyncio.sleep(0.8)
+                    await asyncio.sleep(0.2)
                 except Exception as e:
                     print(f"    Page switch failed: {e}")
+
 
             # Handle Static Trigger Register Write or Read if defined for this group
             if group.get('triggers') or group.get('trigger_reads'):
@@ -1559,24 +1532,40 @@ async def async_main():  # noqa: C901
         description="Scans for Bluetti devices and connects to them to poll registers"
     )
     parser.add_argument(
-        "config", type=str, help="Path to the debugger JSON config file"
+        "config", type=str, nargs="?", help="Path to the register JSON config file"
     )
     parser.add_argument("address", nargs="?", help="Bluetti device address to connect to")
-    parser.add_argument("--scan-interval", type=int, default=60, help="Scan interval in seconds")
-    parser.add_argument("--mqtt-broker", type=str, default="localhost", help="MQTT broker address")
-    parser.add_argument("--mqtt-port", type=int, default=1883, help="MQTT broker port")
+    parser.add_argument("--service-config", type=str, help="Path to JSON service configuration file")
+    parser.add_argument("--env-file", type=str, help="Path to .env configuration file")
+    parser.add_argument("--scan-interval", type=int, help="Scan interval in seconds")
+    parser.add_argument("--mqtt-broker", type=str, help="MQTT broker address")
+    parser.add_argument("--mqtt-port", type=int, help="MQTT broker port")
     parser.add_argument("--mqtt-username", type=str, help="MQTT username")
     parser.add_argument("--mqtt-password", type=str, help="MQTT password")
-    parser.add_argument("--slave-switch-delay", type=float, default=0.8, help="Delay in seconds when switching slave IDs")
+    parser.add_argument("--slave-switch-delay", type=float, help="Delay in seconds when switching slave IDs")
     parser.add_argument("--disconnect-on-slave-change", action="store_true", help="Disconnect and reconnect Bluetooth when switching slaves (slow but reliable)")
-    parser.add_argument("--max-group-size", type=int, default=250, help="Max registers per Modbus read command")
+    parser.add_argument("--max-group-size", type=int, help="Max registers per Modbus read command")
     parser.add_argument("--force-protocol", choices=["v1", "v2"], help="Force specific protocol version (v1=plaintext, v2=legacy mode; encryption is ignored)")
     parser.add_argument("--plaintext-slaves", type=str, help="Comma-separated list of slave IDs to force plaintext protocol (e.g., '41,42,43')")
     parser.add_argument("--debug", action="store_true", help="Enable verbose debug logging")
     parser.add_argument("--no-mqtt", action="store_true", help="Disable MQTT publishing (for testing)")
     parser.add_argument("--run-once", action="store_true", help="Run polling once and exit (for testing)")
 
-    args = parser.parse_args()
+    parsed_args = parser.parse_args()
+    args = resolve_config(parsed_args)
+
+    # Register Linux signal handlers for clean service shutdown
+    stop_event = asyncio.Event()
+    if sys.platform != "win32":
+        loop = asyncio.get_running_loop()
+        def _on_signal():
+            stop_event.set()
+            for t in asyncio.all_tasks():
+                if t is not asyncio.current_task():
+                    t.cancel()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            loop.add_signal_handler(sig, _on_signal)
+
 
     # Configure logging to catch the background client errors and suppress tracebacks
     log_level = logging.DEBUG if args.debug else logging.WARNING
@@ -1593,6 +1582,7 @@ async def async_main():  # noqa: C901
 
     try:
         device = None
+
         while not device:
             if args.address:
                 print(f"Checking for device at {args.address}...")
@@ -1729,16 +1719,28 @@ async def async_main():  # noqa: C901
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             print(f"[{timestamp}] Polling complete in {duration:.2f} seconds. Waiting for {args.scan_interval} seconds...")
             
-            if args.run_once:
+            if args.run_once or stop_event.is_set():
                 break
-            
-            await asyncio.sleep(args.scan_interval)
 
+            try:
+                await asyncio.wait_for(stop_event.wait(), timeout=args.scan_interval)
+                if stop_event.is_set():
+                    print("Shutdown signal received. Exiting loop.")
+                    break
+            except asyncio.CancelledError:
+                print("Task cancelled due to shutdown signal.")
+                break
+            except asyncio.TimeoutError:
+                pass
+    except asyncio.CancelledError:
+        print("Service shutting down...")
     finally:
         if mqtt_client:
             mqtt_client.loop_stop()
             mqtt_client.disconnect()
             print("MQTT client disconnected.")
+
+
 
 
 def main():

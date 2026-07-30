@@ -1,0 +1,22 @@
+[Unit]
+Description=Bluetti EP2000 Bridge MQTT Telemetry Service
+Documentation=https://github.com/CanberraTinkerer/bluetti_mqtt_ep2000
+After=network.target bluetooth.target systemd-resolved.service
+Wants=bluetooth.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/srv/bluetti_mqtt_ep2000
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/bluetti-mqtt/bluetti-bridge.env
+ExecStart=/usr/local/bin/bluetti-bridge --env-file /etc/bluetti-mqtt/bluetti-bridge.env
+Restart=always
+
+RestartSec=10s
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=multi-user.target

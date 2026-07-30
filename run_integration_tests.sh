@@ -73,8 +73,11 @@ function run_tests() {
 function run_unit_tests() {
     print_header "Running Unit Tests (No Device Required)"
     
+    python -m unittest tests.test_config -v
+    python -m unittest tests.test_resilience -v
     python -m unittest tests.test_mqtt_debugger_triggers -v
 }
+
 
 function run_all_tests() {
     local device_address="$1"
