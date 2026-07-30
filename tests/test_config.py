@@ -94,6 +94,8 @@ class TestConfigResolution(unittest.TestCase):
         self.assertEqual(resolved.scan_interval, 45)
         self.assertEqual(resolved.mqtt_broker, "10.0.0.5")
         self.assertEqual(resolved.mqtt_port, 1883)  # default
+        self.assertEqual(resolved.device_id, "1")    # default
+
 
     def test_resolve_config_cli_overrides_env_file(self):
         env_path = os.path.join(self.temp_dir.name, "test.env")
@@ -127,8 +129,12 @@ class TestConfigResolution(unittest.TestCase):
         self.assertEqual(resolved.scan_interval, 15)
 
     def test_missing_required_fields_raises_error(self):
+        empty_env = os.path.join(self.temp_dir.name, "empty.env")
+        with open(empty_env, "w", encoding="utf-8") as f:
+            f.write("# empty env\n")
+
         args = Namespace(
-            env_file=None,
+            env_file=empty_env,
             service_config=None,
             config=None,
             address=None,
@@ -149,6 +155,7 @@ class TestConfigResolution(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             resolve_config(args)
+
 
 
 if __name__ == "__main__":

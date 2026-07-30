@@ -21,7 +21,9 @@ PARAM_MAPPINGS = {
     "mqtt_port": ["BLUETTI_MQTT_PORT", "mqtt_port", "mqtt-port"],
     "mqtt_username": ["BLUETTI_MQTT_USERNAME", "mqtt_username", "mqtt-username"],
     "mqtt_password": ["BLUETTI_MQTT_PASSWORD", "mqtt_password", "mqtt-password"],
+    "device_id": ["BLUETTI_DEVICE_ID", "device_id", "device-id"],
     "address": ["BLUETTI_DEVICE_ADDRESS", "address", "device_address"],
+
     "config": ["BLUETTI_REGISTER_CONFIG", "config", "register_config"],
     "scan_interval": ["BLUETTI_SCAN_INTERVAL", "scan_interval", "scan-interval"],
     "slave_switch_delay": ["BLUETTI_SLAVE_SWITCH_DELAY", "slave_switch_delay", "slave-switch-delay"],
@@ -147,8 +149,11 @@ def resolve_config(args: Namespace) -> Namespace:
 
         # Apply fallback defaults if still None
         if val is None:
-            if param == "mqtt_broker":
+            if param == "device_id":
+                val = "1"
+            elif param == "mqtt_broker":
                 val = "localhost"
+
             elif param == "mqtt_port":
                 val = 1883
             elif param == "scan_interval":

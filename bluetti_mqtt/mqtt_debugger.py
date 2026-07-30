@@ -1537,7 +1537,9 @@ async def async_main():  # noqa: C901
     parser.add_argument("address", nargs="?", help="Bluetti device address to connect to")
     parser.add_argument("--service-config", type=str, help="Path to JSON service configuration file")
     parser.add_argument("--env-file", type=str, help="Path to .env configuration file")
+    parser.add_argument("--device-id", default="1", help="Device ID suffix for entity IDs (e.g. 1 -> ep2000_1)")
     parser.add_argument("--scan-interval", type=int, help="Scan interval in seconds")
+
     parser.add_argument("--mqtt-broker", type=str, help="MQTT broker address")
     parser.add_argument("--mqtt-port", type=int, help="MQTT broker port")
     parser.add_argument("--mqtt-username", type=str, help="MQTT username")
@@ -1601,7 +1603,9 @@ async def async_main():  # noqa: C901
         print(f"Connecting to {display_name} at {device.address}...")
         client = BluetoothClient(device.address, device_name=display_name, debug_logging=args.debug)
         client_task = asyncio.create_task(client.run())
-        device_name = display_name.replace(" ", "_").lower()
+        device_type_prefix = device.type.lower() if device and hasattr(device, "type") and device.type else "ep2000"
+        device_name = f"{device_type_prefix}_{args.device_id}"
+
 
         last_config_mtime = 0
         commands_to_poll = []
