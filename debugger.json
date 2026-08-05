@@ -1445,8 +1445,11 @@
         "type": "calculated",
         "name": "total_1500s",
         "calculation": "sum(regs(1510, 1517, 1524))",
-		"notes": "inverter to battery to inverter - positive means discharging, negative means charging.  DC<->AC conversion"
-    },
+		"notes": "inverter to battery to inverter - positive means discharging, negative means charging.  DC<->AC conversion",
+		"device_class": "power",
+		"unit": "W",
+		"state_class": "measurement"
+	},
     {
         "type": "calculated",
         "name": "Grid Mode",
