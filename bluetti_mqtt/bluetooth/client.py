@@ -1,8 +1,8 @@
 import asyncio
 from enum import Enum, auto, unique
 import logging
-from typing import Union
-from bleak import BleakClient, BleakError
+from typing import Callable, Optional, Union
+from bleak import BleakClient, BleakError, BleakScanner
 from bluetti_mqtt.core import DeviceCommand
 from .exc import BadConnectionError, ModbusError, ParseError
 
@@ -19,6 +19,10 @@ class ClientState(Enum):
 
 class BluetoothClient:
     RESPONSE_TIMEOUT = 3
+    CONNECT_TIMEOUT = 20
+    SCAN_TIMEOUT = 10
+    RECONNECT_BACKOFF_INITIAL = 2
+    RECONNECT_BACKOFF_MAX = 30
     # Standard Bluetti BLE characteristics (FF00 service)
     SERVICE_UUID = '0000ff00-0000-1000-8000-00805f9b34fb'
     WRITE_UUID = '0000ff02-0000-1000-8000-00805f9b34fb'
@@ -30,12 +34,22 @@ class BluetoothClient:
     notify_future: asyncio.Future
     notify_response: bytearray
 
-    def __init__(self, address: str, response_timeout: float = None, debug_logging: bool = False, device_name: str = None):
+    def __init__(
+        self,
+        address: str,
+        response_timeout: float = None,
+        debug_logging: bool = False,
+        device_name: str = None,
+        on_state_change: Optional[Callable[[bool], None]] = None,
+    ):
         self.address = address
         self.response_timeout = response_timeout or self.RESPONSE_TIMEOUT
         self.debug_logging = debug_logging
         self.device_name = device_name
+        self.on_state_change = on_state_change
         self.state = ClientState.NOT_CONNECTED
+        self._last_reported_ready = False
+        self._reconnect_failures = 0
         self.name = None
         self.client = BleakClient(self.address)
         self.command_queue = asyncio.Queue()
@@ -45,6 +59,23 @@ class BluetoothClient:
         # Set logging level based on debug flag
         if self.debug_logging:
             logging.getLogger().setLevel(logging.DEBUG)
+
+    def _notify_availability(self, ready: bool):
+        if ready == self._last_reported_ready:
+            return
+        self._last_reported_ready = ready
+        if self.on_state_change:
+            try:
+                self.on_state_change(ready)
+            except Exception as e:
+                logging.warning(f'Error in on_state_change callback for {self.address}: {e}')
+
+    def _set_state(self, new_state: ClientState):
+        self.state = new_state
+        if new_state == ClientState.READY:
+            self._notify_availability(True)
+        elif new_state in (ClientState.DISCONNECTING, ClientState.NOT_CONNECTED):
+            self._notify_availability(False)
 
     @property
     def is_ready(self):
@@ -111,41 +142,64 @@ class BluetoothClient:
                     logging.warn(f'Unexpected current state {self.state}')
                     self.state = ClientState.NOT_CONNECTED
         finally:
+            self._notify_availability(False)
             # Ensure that we disconnect
             if self.client:
-                await self.client.disconnect()
+                try:
+                    await asyncio.wait_for(self.client.disconnect(), timeout=5)
+                except Exception as e:
+                    logging.debug(f'Ignoring disconnect error during shutdown for {self.address}: {e}')
 
     async def _connect(self):
-        """Establish connection to the bluetooth device"""
+        """Establish connection to the bluetooth device with active scan and bounded timeout."""
         try:
-            await self.client.connect()
-            self.state = ClientState.CONNECTED
+            device = await asyncio.wait_for(
+                BleakScanner.find_device_by_address(self.address, timeout=self.SCAN_TIMEOUT),
+                timeout=self.SCAN_TIMEOUT + 5,
+            )
+            if device is None:
+                raise BleakError(f'Device {self.address} not found during BLE scan')
+
+            self.client = BleakClient(device)
+            await asyncio.wait_for(self.client.connect(), timeout=self.CONNECT_TIMEOUT)
+            self._reconnect_failures = 0
+            self._set_state(ClientState.CONNECTED)
             logging.info(f'Connected to device: {self.address}')
-        except BleakError:
-            logging.debug(f'Error connecting to device {self.address}: Not found')
-        except (BleakError, EOFError, asyncio.TimeoutError):
-            logging.exception(f'Error connecting to device {self.address}:')
-            await asyncio.sleep(1)
+        except (BleakError, EOFError, asyncio.TimeoutError, OSError) as e:
+            self._reconnect_failures += 1
+            delay = min(
+                self.RECONNECT_BACKOFF_INITIAL * (2 ** min(self._reconnect_failures - 1, 4)),
+                self.RECONNECT_BACKOFF_MAX,
+            )
+            logging.warning(
+                f'Error connecting to device {self.address} (attempt {self._reconnect_failures}): '
+                f'{e} - retrying in {delay}s'
+            )
+            await asyncio.sleep(delay)
 
     async def _get_name(self):
         """Get device name, which can be parsed for type"""
         try:
-            name = await self.client.read_gatt_char(self.DEVICE_NAME_UUID)
+            name = await asyncio.wait_for(
+                self.client.read_gatt_char(self.DEVICE_NAME_UUID),
+                timeout=self.CONNECT_TIMEOUT,
+            )
             self.name = name.decode('ascii')
             logging.info(f'Device {self.address} has name: {self.name}')
-        except BleakError:
+        except (BleakError, asyncio.TimeoutError):
             logging.exception(f'Error retrieving device name {self.address}:')
-            self.state = ClientState.DISCONNECTING
+            self._set_state(ClientState.DISCONNECTING)
 
     async def _start_listening(self):
         """Register for command response notifications"""
         try:
-            await self.client.start_notify(
-                self.NOTIFY_UUID,
-                self._notification_handler)
-            self.state = ClientState.READY
-        except BleakError:
-            self.state = ClientState.DISCONNECTING
+            await asyncio.wait_for(
+                self.client.start_notify(self.NOTIFY_UUID, self._notification_handler),
+                timeout=self.CONNECT_TIMEOUT,
+            )
+            self._set_state(ClientState.READY)
+        except (BleakError, asyncio.TimeoutError):
+            self._set_state(ClientState.DISCONNECTING)
 
 
     async def _perform_command(self):
@@ -206,7 +260,7 @@ class BluetoothClient:
                 if cmd_future:
                     cmd_future.set_exception(err)
 
-                self.state = ClientState.DISCONNECTING
+                self._set_state(ClientState.DISCONNECTING)
                 break
 
         if retries == 5:
@@ -214,15 +268,19 @@ class BluetoothClient:
             err = BadConnectionError('too many retries')
             if cmd_future:
                 cmd_future.set_exception(err)
-            self.state = ClientState.DISCONNECTING
+            self._set_state(ClientState.DISCONNECTING)
 
         self.command_queue.task_done()
 
     async def _disconnect(self):
-        await self.client.disconnect()
-        logging.warn(f'Delayed reconnect to {self.address} after error')
+        self._set_state(ClientState.DISCONNECTING)
+        try:
+            await asyncio.wait_for(self.client.disconnect(), timeout=10)
+        except Exception as e:
+            logging.warning(f'Error disconnecting from {self.address}: {e}')
+        logging.warning(f'Delayed reconnect to {self.address} after error')
         await asyncio.sleep(5)
-        self.state = ClientState.NOT_CONNECTED
+        self._set_state(ClientState.NOT_CONNECTED)
 
     def _notification_handler(self, _sender: int, data: bytearray):
         # Ignore notifications we don't expect

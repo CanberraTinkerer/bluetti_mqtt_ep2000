@@ -125,6 +125,17 @@ def get_id_suffix(output: Dict[str, Any], is_split: bool) -> str:
     return get_topic_suffix(output, is_split).replace('.', '_')
 
 
+def build_availability_fields(availability_topic: Optional[str]) -> Dict[str, str]:
+    """Return Home Assistant MQTT discovery availability fields when a topic is configured."""
+    if not availability_topic:
+        return {}
+    return {
+        "availability_topic": availability_topic,
+        "payload_available": "online",
+        "payload_not_available": "offline",
+    }
+
+
 def get_display_register(base_reg: Any, output: Dict[str, Any]) -> str:
     """Calculate the display register address including offsets."""
     reg_offset = output.get('reg_offset', 0)
@@ -1118,8 +1129,10 @@ def process_calculated_fields(
                     "name": name,
                     "state_topic": state_topic,
                     "unique_id": unique_id,
+                    "object_id": unique_id,
                     "json_attributes_topic": state_topic,
                     "value_template": "{{ value_json.value }}",
+                    **build_availability_fields(discovery_info.get("availability_topic")),
                     "device": {
                         "identifiers": [discovery_info['address']],
                         "name": discovery_info['display_name'],
@@ -1171,8 +1184,10 @@ def _handle_dynamic_discovery(discovery_info, device_name, block_reg, slave_id, 
                 "name": f"{display_reg} {output['name']}",
                 "state_topic": state_topic,
                 "unique_id": unique_id,
+                "object_id": unique_id,
                 "json_attributes_topic": state_topic,
                 "value_template": "{{ value_json.value }}",
+                **build_availability_fields(discovery_info.get("availability_topic")),
                 "device": {
                     "identifiers": [discovery_info['address']],
                     "name": discovery_info['display_name'],
@@ -1281,7 +1296,8 @@ async def poll_device_registers(
     discovery_info = {
         "address": device_address,
         "display_name": display_name,
-        "type": device_type
+        "type": device_type,
+        "availability_topic": f"bluetti_{device_name}/availability",
     }
 
     # Parse plaintext slaves list
@@ -1575,12 +1591,19 @@ async def async_main():  # noqa: C901
     logging.getLogger().addFilter(BriefConnectionErrors())
 
     mqtt_client = None
-    if not args.no_mqtt:
-        mqtt_client = mqtt.Client()
-        if args.mqtt_username:
-            mqtt_client.username_pw_set(args.mqtt_username, args.mqtt_password)
-        mqtt_client.connect(args.mqtt_broker, args.mqtt_port, 60)
-        mqtt_client.loop_start()
+    availability_topic = None
+    ble_online = False
+
+    def publish_availability(online: bool):
+        nonlocal ble_online
+        ble_online = online
+        if mqtt_client and availability_topic:
+            mqtt_client.publish(
+                availability_topic,
+                "online" if online else "offline",
+                qos=1,
+                retain=True,
+            )
 
     try:
         device = None
@@ -1600,11 +1623,37 @@ async def async_main():  # noqa: C901
                 await asyncio.sleep(60)
 
         display_name = f"{device.type} {args.device_id}" if device else f"EP2000 {args.device_id}"
-        print(f"Connecting to {display_name} at {device.address}...")
-        client = BluetoothClient(device.address, device_name=display_name, debug_logging=args.debug)
-        client_task = asyncio.create_task(client.run())
         device_type_prefix = device.type.lower() if device and hasattr(device, "type") and device.type else "ep2000"
         device_name = f"{device_type_prefix}_{args.device_id}"
+        availability_topic = f"bluetti_{device_name}/availability"
+
+        if not args.no_mqtt:
+            mqtt_client = mqtt.Client()
+            if args.mqtt_username:
+                mqtt_client.username_pw_set(args.mqtt_username, args.mqtt_password)
+            mqtt_client.will_set(availability_topic, "offline", qos=1, retain=True)
+
+            def _on_mqtt_connect(client_obj, _userdata, _flags, rc):
+                if rc == 0:
+                    client_obj.publish(
+                        availability_topic,
+                        "online" if ble_online else "offline",
+                        qos=1,
+                        retain=True,
+                    )
+
+            mqtt_client.on_connect = _on_mqtt_connect
+            mqtt_client.connect(args.mqtt_broker, args.mqtt_port, 60)
+            mqtt_client.loop_start()
+
+        print(f"Connecting to {display_name} at {device.address}...")
+        client = BluetoothClient(
+            device.address,
+            device_name=display_name,
+            debug_logging=args.debug,
+            on_state_change=publish_availability,
+        )
+        client_task = asyncio.create_task(client.run())
 
 
 
@@ -1671,8 +1720,10 @@ async def async_main():  # noqa: C901
                                 "name": f"{display_reg} {output_name}",
                                 "state_topic": state_topic,
                                 "unique_id": unique_id,
+                                "object_id": unique_id,
                                 "json_attributes_topic": state_topic,
                                 "value_template": "{{ value_json.value }}",
+                                **build_availability_fields(availability_topic),
                                 "device": {
                                     "identifiers": [device.address],
                                     "name": display_name,
@@ -1741,6 +1792,12 @@ async def async_main():  # noqa: C901
         print("Service shutting down...")
     finally:
         if mqtt_client:
+            if availability_topic:
+                try:
+                    info = mqtt_client.publish(availability_topic, "offline", qos=1, retain=True)
+                    info.wait_for_publish(timeout=2)
+                except Exception:
+                    pass
             mqtt_client.loop_stop()
             mqtt_client.disconnect()
             print("MQTT client disconnected.")
