@@ -1456,7 +1456,7 @@
                     "abs(sum(regs(1313, 1319, 1325))) < 240": "idle"
                 },
                 {
-                    "sum(regs(1313, 1319, 1325)) > 0": "exporting"
+                    "sum(regs(1313, 1319, 1325)) < 0": "exporting"
                 },
                 {
                     "else": "importing"
