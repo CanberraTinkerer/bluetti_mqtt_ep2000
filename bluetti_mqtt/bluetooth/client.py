@@ -173,7 +173,7 @@ class BluetoothClient:
             )
             logging.warning(
                 f'Error connecting to device {self.address} (attempt {self._reconnect_failures}): '
-                f'{e} - retrying in {delay}s'
+                f'{e!r} - retrying in {delay}s'
             )
             await asyncio.sleep(delay)
 
