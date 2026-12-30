@@ -118,6 +118,33 @@ class TestResilienceAndShutdown(unittest.TestCase):
 
         asyncio.run(run_test())
 
+    @unittest.skipUnless(HAS_BLEAK, "bleak not installed")
+    def test_bluetooth_connect_escalates_after_max_failures(self):
+        """Test _connect resets BlueZ device state and raises after RECONNECT_MAX_FAILURES."""
+        async def run_test():
+            client = BluetoothClient("38:18:2B:99:90:49")
+            client._reconnect_failures = client.RECONNECT_MAX_FAILURES - 1
+            fake_device = MagicMock(name="BLEDevice")
+            fake_bleak_client = MagicMock()
+            fake_bleak_client.connect = AsyncMock(side_effect=asyncio.TimeoutError())
+
+            with patch(
+                "bluetti_mqtt.bluetooth.client.BleakScanner.find_device_by_address",
+                new=AsyncMock(return_value=fake_device),
+            ), patch(
+                "bluetti_mqtt.bluetooth.client.BleakClient",
+                return_value=fake_bleak_client,
+            ), patch.object(
+                client, "_reset_bluez_device"
+            ) as mock_reset:
+                with self.assertRaises(RuntimeError):
+                    await client._connect()
+
+            self.assertEqual(client._reconnect_failures, client.RECONNECT_MAX_FAILURES)
+            mock_reset.assert_called_once()
+
+        asyncio.run(run_test())
+
     @unittest.skipUnless(HAS_MQTT_DEBUGGER, "paho/bleak not installed")
     def test_build_availability_fields(self):
         """Test Home Assistant MQTT availability discovery fields."""

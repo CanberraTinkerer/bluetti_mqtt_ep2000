@@ -1,6 +1,7 @@
 import asyncio
 from enum import Enum, auto, unique
 import logging
+import subprocess
 from typing import Callable, Optional, Union
 from bleak import BleakClient, BleakError, BleakScanner
 from bluetti_mqtt.core import DeviceCommand
@@ -23,6 +24,7 @@ class BluetoothClient:
     SCAN_TIMEOUT = 10
     RECONNECT_BACKOFF_INITIAL = 2
     RECONNECT_BACKOFF_MAX = 30
+    RECONNECT_MAX_FAILURES = 10
     # Standard Bluetti BLE characteristics (FF00 service)
     SERVICE_UUID = '0000ff00-0000-1000-8000-00805f9b34fb'
     WRITE_UUID = '0000ff02-0000-1000-8000-00805f9b34fb'
@@ -167,6 +169,15 @@ class BluetoothClient:
             logging.info(f'Connected to device: {self.address}')
         except (BleakError, EOFError, asyncio.TimeoutError, OSError) as e:
             self._reconnect_failures += 1
+            if self._reconnect_failures >= self.RECONNECT_MAX_FAILURES:
+                logging.error(
+                    f'Failed to connect to {self.address} after {self._reconnect_failures} consecutive attempts '
+                    f'(last error: {e!r}); resetting BlueZ device state and exiting for restart'
+                )
+                self._reset_bluez_device()
+                raise RuntimeError(
+                    f'Unable to connect to {self.address} after {self._reconnect_failures} consecutive attempts'
+                ) from e
             delay = min(
                 self.RECONNECT_BACKOFF_INITIAL * (2 ** min(self._reconnect_failures - 1, 4)),
                 self.RECONNECT_BACKOFF_MAX,
@@ -176,6 +187,19 @@ class BluetoothClient:
                 f'{e!r} - retrying in {delay}s'
             )
             await asyncio.sleep(delay)
+
+    def _reset_bluez_device(self):
+        """Best-effort cleanup of stale BlueZ device state before service restart."""
+        for subcmd in ('disconnect', 'remove'):
+            try:
+                subprocess.run(
+                    ['bluetoothctl', subcmd, self.address],
+                    timeout=5,
+                    check=False,
+                    capture_output=True,
+                )
+            except Exception as err:
+                logging.debug(f'bluetoothctl {subcmd} {self.address} ignored: {err}')
 
     async def _get_name(self):
         """Get device name, which can be parsed for type"""

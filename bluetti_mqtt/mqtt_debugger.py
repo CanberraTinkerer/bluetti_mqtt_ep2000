@@ -1318,7 +1318,7 @@ async def poll_device_registers(
 
     for group in grouped_commands:
         slave_id = group.get('slave_id', 1)
-        print(f"Preparing polling command for {group['start_reg']} count {group['num_regs']} (Slave {slave_id})")
+        logging.debug(f"Preparing polling command for {group['start_reg']} count {group['num_regs']} (Slave {slave_id})")
 
         # Sleep only if we are switching to a different slave
         if slave_id != previous_slave_id:
@@ -1406,47 +1406,47 @@ async def poll_device_registers(
 
             # Handle Static Trigger Register Write or Read if defined for this group
             if group.get('triggers') or group.get('trigger_reads'):
-                print(f"  --- TRIGGER START ---")
+                logging.debug("  --- TRIGGER START ---")
                 for t in group.get('triggers', []):
                     t_reg, t_val = t['reg'], t['val']
                     t_slave = t.get('slave_id', slave_id)
-                    print(f"  Action: Write {t_val} to {t_reg} (Slave {t_slave})")
+                    logging.debug(f"  Action: Write {t_val} to {t_reg} (Slave {t_slave})")
                     trigger_cmd = WriteSingleRegister(t_reg, t_val, slave_id=t_slave)
                     try:
                         t_future = await client.perform_with_fallback(trigger_cmd, device_protocol)
                         await t_future
-                        print("    Result: Success (Write accepted)")
+                        logging.debug("    Result: Success (Write accepted)")
                     except Exception as e:
-                        print(f"    Result: Failed - {e}")
+                        logging.warning(f"    Trigger write failed ({t_reg}={t_val}, Slave {t_slave}): {e}")
 
                 for t in group.get('trigger_reads', []):
                     t_reg, t_count = t['reg'], t['count']
                     t_slave = t.get('slave_id', slave_id)
-                    print(f"  Action: Read {t_count} from {t_reg} (Slave {t_slave})")
+                    logging.debug(f"  Action: Read {t_count} from {t_reg} (Slave {t_slave})")
                     trigger_cmd = ReadHoldingRegisters(t_reg, t_count, slave_id=t_slave)
                     try:
                         t_future = await client.perform_with_fallback(trigger_cmd, device_protocol)
                         await t_future
-                        print("    Result: Success (Read accepted, data discarded)")
+                        logging.debug("    Result: Success (Read accepted, data discarded)")
                     except Exception as e:
-                        print(f"    Result: Failed - {e}")
+                        logging.warning(f"    Trigger read failed ({t_reg}, count={t_count}, Slave {t_slave}): {e}")
                 
                 delay = group.get('trigger_delay', 0.8)
-                print(f"  Waiting {delay}s for Commit/Paging/Reads...")
+                logging.debug(f"  Waiting {delay}s for Commit/Paging/Reads...")
                 await asyncio.sleep(delay)
-                print(f"  --- TRIGGER END ---")
+                logging.debug("  --- TRIGGER END ---")
 
             command = ReadHoldingRegisters(group['start_reg'], group['num_regs'], slave_id=slave_id)
             tx_type = "Plaintext"
-            print(f"  TX Packet ({tx_type}): {bytes(command).hex()}")
+            logging.debug(f"  TX Packet ({tx_type}): {bytes(command).hex()}")
             try:
-                print(f"  Attempting {tx_type} command...")
+                logging.debug(f"  Attempting {tx_type} command...")
                 future = await client.perform_with_fallback(command, device_protocol)
                 response = cast(bytes, await future)
-                print(f"  ✓ {tx_type} command succeeded")
+                logging.debug(f"  ✓ {tx_type} command succeeded")
 
                 group_data = command.parse_response(response)
-                print(f"Read group (Slave {slave_id}) starting at {group['start_reg']} raw: {group_data.hex()}")
+                logging.debug(f"Read group (Slave {slave_id}) starting at {group['start_reg']} raw: {group_data.hex()}")
 
                 for command_info in group['commands']:
                     try:
@@ -1502,11 +1502,11 @@ async def poll_device_registers(
 
                         single_command = ReadHoldingRegisters(register, num_registers, slave_id=slave_id)
                         tx_type = "Plaintext"
-                        print(f"  TX Packet ({tx_type}): {bytes(single_command).hex()}")
+                        logging.debug(f"  TX Packet ({tx_type}): {bytes(single_command).hex()}")
                         future = await client.perform(single_command)
                         response = cast(bytes, await future)
                         if len(response) > 0:
-                            print(f"  RX Packet: SlaveID={response[0]} Func={response[1]} Len={len(response)}")
+                            logging.debug(f"  RX Packet: SlaveID={response[0]} Func={response[1]} Len={len(response)}")
                         data = single_command.parse_response(response)
                         process_and_publish(cmd_info_copy, data, device_name, mqtt_client, False, discovery_info, polled_data)
                     except (BadConnectionError, BleakError, ModbusError, ParseError) as e:
@@ -1516,13 +1516,13 @@ async def poll_device_registers(
                         success_plaintext = False
                         if HAS_CRYPTO:
                             try:
-                                print(f"Retrying register {command_info['reg']} with plaintext...")
+                                logging.debug(f"Retrying register {command_info['reg']} with plaintext...")
                                 single_command = ReadHoldingRegisters(register, num_registers, slave_id=slave_id)
-                                print(f"  TX Packet (Plaintext): {bytes(single_command).hex()}")
+                                logging.debug(f"  TX Packet (Plaintext): {bytes(single_command).hex()}")
                                 future = await client.perform(single_command)
                                 response = cast(bytes, await future)
                                 if len(response) > 0:
-                                    print(f"  RX Packet: SlaveID={response[0]} Func={response[1]} Len={len(response)}")
+                                    logging.debug(f"  RX Packet: SlaveID={response[0]} Func={response[1]} Len={len(response)}")
                                 data = single_command.parse_response(response)
                                 process_and_publish(cmd_info_copy, data, device_name, mqtt_client, False, discovery_info, polled_data)
                                 success_plaintext = True
@@ -1654,6 +1654,16 @@ async def async_main():  # noqa: C901
             on_state_change=publish_availability,
         )
         client_task = asyncio.create_task(client.run())
+
+        def _on_client_task_done(task: asyncio.Task):
+            if task.cancelled():
+                return
+            exc = task.exception()
+            if exc is not None:
+                logging.error(f"Bluetooth client task exited fatally: {exc}")
+                os._exit(1)
+
+        client_task.add_done_callback(_on_client_task_done)
 
 
 
