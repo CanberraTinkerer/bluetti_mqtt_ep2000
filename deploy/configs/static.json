@@ -447,7 +447,8 @@
     "unit": "dBm",
     "device_class": "signal_strength",
     "notes": "Low byte of register",
-    "state_class": "measurement"
+    "state_class": "measurement",
+    "mask": 255
   },
   {
     "reg": 11027,
@@ -590,17 +591,12 @@
   },
   {
     "reg": 12002,
-    "name": "WiFi Config Flag",
-    "notes": "Bitfield, Used during network pairing"
-  },
-  {
-    "reg": 12003,
     "len": 16,
     "ascii": true,
     "name": "Current SSID"
   },
   {
-    "reg": 12019,
+    "reg": 12018,
     "len": 32,
     "ascii": true,
     "name": "WiFi Password",
@@ -635,8 +631,7 @@
   },
   {
     "reg": 14006,
-    "len": 4,
-    "ascii": true,
+    "len": 64,
     "name": "HMI Serial Number"
   },
   {
@@ -744,21 +739,6 @@
     "notes": "non-zero"
   },
   {
-    "reg": 11001,
-    "name": "Unknown Reg 11001",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 11007,
-    "name": "Unknown Reg 11007",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 11008,
-    "name": "Unknown Reg 11008",
-    "notes": "non-zero"
-  },
-  {
     "reg": 11010,
     "name": "Unknown Reg 11010",
     "notes": "non-zero"
@@ -774,63 +754,8 @@
     "notes": "non-zero"
   },
   {
-    "reg": 11021,
-    "name": "Unknown Reg 11021",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 11023,
-    "name": "Unknown Reg 11023",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 11025,
-    "name": "Unknown Reg 11025",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 11028,
-    "name": "Unknown Reg 11028",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 11029,
-    "name": "Unknown Reg 11029",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 11031,
-    "name": "Unknown Reg 11031",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 11032,
-    "name": "Unknown Reg 11032",
-    "notes": "non-zero"
-  },
-  {
     "reg": 12001,
     "name": "Unknown Reg 12001",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12018,
-    "name": "Unknown Reg 12018",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12020,
-    "name": "Unknown Reg 12020",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12021,
-    "name": "Unknown Reg 12021",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12022,
-    "name": "Unknown Reg 12022",
     "notes": "non-zero"
   },
   {
@@ -839,108 +764,8 @@
     "notes": "non-zero"
   },
   {
-    "reg": 12067,
-    "name": "Unknown Reg 12067",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12068,
-    "name": "Unknown Reg 12068",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12069,
-    "name": "Unknown Reg 12069",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12070,
-    "name": "Unknown Reg 12070",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12071,
-    "name": "Unknown Reg 12071",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12072,
-    "name": "Unknown Reg 12072",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12073,
-    "name": "Unknown Reg 12073",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12074,
-    "name": "Unknown Reg 12074",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12075,
-    "name": "Unknown Reg 12075",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12076,
-    "name": "Unknown Reg 12076",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12077,
-    "name": "Unknown Reg 12077",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12078,
-    "name": "Unknown Reg 12078",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 12079,
-    "name": "Unknown Reg 12079",
-    "notes": "non-zero"
-  },
-  {
     "reg": 12161,
     "name": "Unknown Reg 12161",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 14001,
-    "name": "Unknown Reg 14001",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 14002,
-    "name": "Unknown Reg 14002",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 14003,
-    "name": "Unknown Reg 14003",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 14007,
-    "name": "Unknown Reg 14007",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 14008,
-    "name": "Unknown Reg 14008",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 14011,
-    "name": "Unknown Reg 14011",
-    "notes": "non-zero"
-  },
-  {
-    "reg": 14013,
-    "name": "Unknown Reg 14013",
     "notes": "non-zero"
   },
   {
@@ -1023,5 +848,11 @@
         }
       ]
     }
+  },
+  {
+    "reg": 12067,
+    "len": 16,
+    "ascii": true,
+    "name": "Cloud MQTT Broker URL"
   }
 ]

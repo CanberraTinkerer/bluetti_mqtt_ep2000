@@ -101,7 +101,7 @@ def swap_bytes(data: bytes) -> bytes:
 
 
 def bytes_to_ascii(response_bytes: bytes) -> str:
-    return swap_bytes(response_bytes).decode('ascii', errors='replace').strip('\x00')
+    return swap_bytes(response_bytes).decode('ascii', errors='replace').split('\x00', 1)[0].strip()
 
 
 def get_topic_suffix(output: Dict[str, Any], is_split: bool) -> str:
@@ -1000,13 +1000,17 @@ def process_and_publish(command_info: Dict[str, Any], data: bytes, device_name: 
             if not is_ascii and isinstance(value, int):
                 if 'offset' in output: value >>= output['offset']
                 if 'mask' in output: value &= output['mask']
-                if output.get('signed', False) and not is_split:
-                    if length == 32: value = to_32bit_signed(value)
-                    elif length == 16: value = to_signed(value)
-                if output.get('signed', False):
-                    item_len = output.get('len', 16 if (output_type == 'processed_block' or 'reg_offset' in output) else length)
-                    if item_len == 32: value = to_32bit_signed(value)
-                    elif item_len == 16: value = to_signed(value)
+                if output.get('signed', False) and output.get('mask') == 0xFF:
+                    if value >= 128:
+                        value -= 256
+                else:
+                    if output.get('signed', False) and not is_split:
+                        if length == 32: value = to_32bit_signed(value)
+                        elif length == 16: value = to_signed(value)
+                    if output.get('signed', False):
+                        item_len = output.get('len', 16 if (output_type == 'processed_block' or 'reg_offset' in output) else length)
+                        if item_len == 32: value = to_32bit_signed(value)
+                        elif item_len == 16: value = to_signed(value)
                 if 'subtract' in output: value -= output['subtract']
                 if output.get('absolute', False): value = abs(value)
                 if 'scale' in output: value = apply_scale(value, output['scale'])
