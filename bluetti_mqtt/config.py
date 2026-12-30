@@ -25,6 +25,7 @@ PARAM_MAPPINGS = {
     "address": ["BLUETTI_DEVICE_ADDRESS", "address", "device_address"],
 
     "config": ["BLUETTI_REGISTER_CONFIG", "config", "register_config"],
+    "schedules": ["BLUETTI_SCHEDULES", "schedules"],
     "scan_interval": ["BLUETTI_SCAN_INTERVAL", "scan_interval", "scan-interval"],
     "slave_switch_delay": ["BLUETTI_SLAVE_SWITCH_DELAY", "slave_switch_delay", "slave-switch-delay"],
     "disconnect_on_slave_change": ["BLUETTI_DISCONNECT_ON_SLAVE_CHANGE", "disconnect_on_slave_change", "disconnect-on-slave-change"],
@@ -76,6 +77,42 @@ def parse_bool(value: Any) -> bool:
     if isinstance(value, str):
         return value.lower() in ("true", "1", "yes", "y", "on")
     return False
+
+
+def parse_schedules(raw_schedules: Any, default_config: Optional[str] = None, default_interval: int = 60):
+    """Parse schedule definitions into a list of (interval_seconds, filepath) tuples.
+
+    Accepts:
+    - Comma-separated string: "10:/path/realtime.json,900:/path/medium.json"
+    - List of strings ("10:/path.json") or dicts ({"interval": 10, "config": "/path.json"})
+    Falls back to [(default_interval, default_config)] when raw_schedules is unset.
+    """
+    if not raw_schedules:
+        if default_config:
+            return [(int(default_interval), default_config)]
+        return []
+
+    items = raw_schedules.split(",") if isinstance(raw_schedules, str) else list(raw_schedules)
+    parsed = []
+    for item in items:
+        if isinstance(item, dict):
+            interval = int(item["interval"])
+            path = str(item.get("config") or item["path"]).strip()
+        else:
+            text = str(item).strip()
+            if not text:
+                continue
+            if ":" not in text:
+                raise ValueError(f"Invalid schedule entry (expected interval:path): {text!r}")
+            interval_str, path = text.split(":", 1)
+            interval = int(interval_str.strip())
+            path = path.strip()
+        if interval <= 0:
+            raise ValueError(f"Schedule interval must be > 0 seconds, got {interval} for {path!r}")
+        if not path:
+            raise ValueError(f"Schedule entry missing file path: {item!r}")
+        parsed.append((interval, path))
+    return parsed
 
 
 def resolve_config(args: Namespace) -> Namespace:
@@ -171,10 +208,17 @@ def resolve_config(args: Namespace) -> Namespace:
         resolved[param] = val
 
     resolved_args = Namespace(**resolved)
+    resolved_args.schedules = parse_schedules(
+        resolved_args.schedules,
+        default_config=resolved_args.config,
+        default_interval=resolved_args.scan_interval,
+    )
+    if not resolved_args.config and resolved_args.schedules:
+        resolved_args.config = resolved_args.schedules[0][1]
 
     # Validate essential requirements
-    if not resolved_args.config:
-        raise ValueError("Missing required configuration: register JSON file (pass via CLI 'config', file, or BLUETTI_REGISTER_CONFIG)")
+    if not resolved_args.schedules:
+        raise ValueError("Missing required configuration: register JSON file(s) (pass via CLI 'config', BLUETTI_REGISTER_CONFIG, or BLUETTI_SCHEDULES)")
     if not resolved_args.address:
         raise ValueError("Missing required configuration: device MAC address (pass via CLI 'address', file, or BLUETTI_DEVICE_ADDRESS)")
 

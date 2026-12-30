@@ -1,0 +1,2202 @@
+[
+  {
+    "bulk_read": {
+      "read_start_reg": 2000,
+      "read_count": 30,
+      "registers": [
+        {
+          "reg": 2000,
+          "name": "INV_BASE_SETTINGS: Inverter Modbus Address"
+        },
+        {
+          "reg": 2005,
+          "name": "INV_BASE_SETTINGS: Working Mode",
+          "type": "enum",
+          "values": [
+            "Unknown",
+            "Standalone",
+            "Parallel",
+            "Master/Slave"
+          ]
+        },
+        {
+          "reg": 2007,
+          "name": "INV_BASE_SETTINGS: LED Ring Control",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2008,
+          "name": "CTRL_METER: Meter Type Selection",
+          "type": "enum",
+          "values": [
+            "Reserved",
+            "Grid Meter",
+            "AC Meter"
+          ]
+        },
+        {
+          "reg": 2009,
+          "name": "INV_BASE_SETTINGS: Solar (PV) Input Switch",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2010,
+          "name": "INV_BASE_SETTINGS: Inverter Power Switch",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2011,
+          "name": "INV_BASE_SETTINGS: AC Output Switch",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2012,
+          "name": "INV_BASE_SETTINGS: DC Output Switch",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2013,
+          "name": "INV_BASE_SETTINGS: System Power Off Trigger",
+          "notes": "Write 1 to shut down"
+        },
+        {
+          "reg": 2014,
+          "name": "INV_BASE_SETTINGS: DC ECO Mode",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2015,
+          "name": "INV_BASE_SETTINGS: DC ECO Shutdown Delay",
+          "unit": "min",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2016,
+          "name": "INV_BASE_SETTINGS: DC ECO Power Threshold",
+          "unit": "W",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2017,
+          "name": "INV_BASE_SETTINGS: AC ECO Mode",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2018,
+          "name": "INV_BASE_SETTINGS: AC ECO Shutdown Delay",
+          "unit": "min",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2019,
+          "name": "INV_BASE_SETTINGS: AC ECO Power Threshold",
+          "unit": "W",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2020,
+          "name": "INV_BASE_SETTINGS: Charging Mode",
+          "type": "enum",
+          "values": [
+            "Unknown",
+            "Standard",
+            "Silent",
+            "Turbo"
+          ]
+        },
+        {
+          "reg": 2021,
+          "name": "INV_BASE_SETTINGS: Power Lifting Mode",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ],
+          "notes": "Turbo mode for heavy loads"
+        },
+        {
+          "reg": 2022,
+          "name": "INV_BASE_SETTINGS: SOC Low Limit",
+          "unit": "%",
+          "device_class": "battery",
+          "notes": "Discharge stop threshold",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2023,
+          "name": "INV_BASE_SETTINGS: SOC High Limit",
+          "unit": "%",
+          "device_class": "battery",
+          "notes": "Grid charge stop threshold",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2024,
+          "name": "INV_BASE_SETTINGS: Internal Machine Type ID"
+        },
+        {
+          "reg": 2026,
+          "name": "INV_BASE_SETTINGS: History Energy Type Selector"
+        },
+        {
+          "reg": 2027,
+          "name": "INV_BASE_SETTINGS: Current Energy Type Selector"
+        },
+        {
+          "reg": 2028,
+          "name": "INV_BASE_SETTINGS: Database Page Commit Trigger"
+        },
+        {
+          "reg": 2029,
+          "name": "INV_BASE_SETTINGS: Timer Settings Start Offset",
+          "unit": "min",
+          "state_class": "measurement"
+        }
+      ]
+    }
+  },
+  {
+    "reg": 2030,
+    "name": "INV_BASE_SETTINGS: Slot 1 Config",
+    "outputs": [
+      {
+        "name": "INV_BASE_SETTINGS: Slot 1 Status",
+        "mask": 255,
+        "type": "enum",
+        "values": [
+          "Disable",
+          "Charge",
+          "Discharge"
+        ]
+      },
+      {
+        "name": "INV_BASE_SETTINGS: Slot 1 Power",
+        "offset": 8,
+        "mask": 255
+      }
+    ]
+  },
+  {
+    "reg": 2031,
+    "name": "INV_BASE_SETTINGS: Slot 1 Start Time",
+    "outputs": [
+      {
+        "name": "INV_BASE_SETTINGS: Slot 1 Start Minute",
+        "mask": 255
+      },
+      {
+        "name": "INV_BASE_SETTINGS: Slot 1 Start Hour",
+        "offset": 8,
+        "mask": 255
+      }
+    ]
+  },
+  {
+    "reg": 2032,
+    "name": "INV_BASE_SETTINGS: Slot 1 End Time",
+    "outputs": [
+      {
+        "name": "INV_BASE_SETTINGS: Slot 1 End Minute",
+        "mask": 255
+      },
+      {
+        "name": "INV_BASE_SETTINGS: Slot 1 End Hour",
+        "offset": 8,
+        "mask": 255
+      }
+    ]
+  },
+  {
+    "reg": 2066,
+    "name": "INV_BASE_SETTINGS: Buzzer Control",
+    "type": "enum",
+    "values": [
+      "Muted",
+      "Enabled"
+    ],
+    "notes": "0:Mute / 1:Enable"
+  },
+  {
+    "reg": 2067,
+    "name": "INV_BASE_SETTINGS: LCD Timeout",
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2078,
+    "name": "INV_BASE_SETTINGS: LED Color",
+    "type": "enum",
+    "values": [
+      "Cool",
+      "Warm",
+      "SOS"
+    ],
+    "notes": "0:Cool / 1:Warm / 2:SOS"
+  },
+  {
+    "bulk_read": {
+      "read_start_reg": 2200,
+      "read_count": 93,
+      "registers": [
+        {
+          "reg": 2200,
+          "len": 64,
+          "ascii": true,
+          "name": "INV_ADVANCED_SETTINGS: Expert Mode Password"
+        },
+        {
+          "reg": 2206,
+          "name": "INV_ADVANCED_SETTINGS: Factory Reset Trigger",
+          "notes": "Write 1 to reset"
+        },
+        {
+          "reg": 2207,
+          "name": "INV_ADVANCED_SETTINGS: Grid Interface Enable",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2208,
+          "name": "INV_ADVANCED_SETTINGS: Grid Export (Anti-backflow)",
+          "type": "enum",
+          "values": [
+            "Disallowed",
+            "Allowed"
+          ]
+        },
+        {
+          "reg": 2209,
+          "name": "INV_ADVANCED_SETTINGS: Target Output Voltage",
+          "unit": "V",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2210,
+          "name": "INV_ADVANCED_SETTINGS: Target Output Frequency",
+          "scale": 2,
+          "unit": "Hz",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2211,
+          "name": "INV_ADVANCED_SETTINGS: Max Bulk Charge Voltage",
+          "scale": 1,
+          "unit": "V",
+          "device_class": "voltage",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2212,
+          "name": "INV_ADVANCED_SETTINGS: Max Solar Charge Current",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2213,
+          "name": "INV_ADVANCED_SETTINGS: Max Grid Input Power",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2214,
+          "name": "INV_ADVANCED_SETTINGS: Max Grid Input Current",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2215,
+          "name": "INV_ADVANCED_SETTINGS: Max Grid Export Power",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2216,
+          "name": "INV_ADVANCED_SETTINGS: Max Grid Export Current",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2217,
+          "name": "INV_ADVANCED_SETTINGS: Rated Off-Grid Power",
+          "unit": "W",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2218,
+          "name": "INV_ADVANCED_SETTINGS: Grid Region Index"
+        },
+        {
+          "reg": 2225,
+          "name": "INV_ADVANCED_SETTINGS: Enhanced Grid Stability",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2226,
+          "name": "INV_ADVANCED_SETTINGS: System Auto-Recovery Status"
+        },
+        {
+          "reg": 2227,
+          "name": "INV_ADVANCED_SETTINGS: External Meter Polling",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 2228,
+          "name": "INV_ADVANCED_SETTINGS: Meter Model Type",
+          "type": "enum",
+          "values": [
+            "ADL400",
+            "AGF",
+            "ADL200N",
+            "ADL400N",
+            "ADL400M"
+          ]
+        },
+        {
+          "reg": 2230,
+          "name": "INV_ADVANCED_SETTINGS: Parallel Inverter Address"
+        },
+        {
+          "reg": 2231,
+          "name": "INV_ADVANCED_SETTINGS: Last CT Test Result"
+        },
+        {
+          "reg": 2241,
+          "name": "INV_ADVANCED_SETTINGS: EmsCtrlMode",
+          "mask": 15,
+          "notes": "The 'Brain' Mode (bits 0-3)"
+        },
+        {
+          "reg": 2242,
+          "name": "INV_ADVANCED_SETTINGS: Performance Mask",
+          "outputs": [
+            {
+              "name": "INV_ADVANCED_SETTINGS: EvEnable",
+              "mask": 1,
+              "offset": 0,
+              "notes": "EV Charging"
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: SocLowerLimitKeepEnable",
+              "mask": 1,
+              "offset": 1
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: HardwareLimitOutput",
+              "mask": 1,
+              "offset": 2
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: GeneratorInverterPower",
+              "mask": 1,
+              "offset": 3
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: BalanceEnable",
+              "mask": 1,
+              "offset": 4,
+              "notes": "Phase Balancing"
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: WinterModeEnable",
+              "mask": 1,
+              "offset": 5
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: GridMaxInputCurrentEnable",
+              "mask": 1,
+              "offset": 6
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: DrmsEnable",
+              "mask": 1,
+              "offset": 7,
+              "notes": "Demand Response"
+            }
+          ]
+        },
+        {
+          "reg": 2248,
+          "name": "INV_ADVANCED_SETTINGS: Generator Auto-Start SOC",
+          "unit": "%",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2249,
+          "name": "INV_ADVANCED_SETTINGS: Generator Auto-Stop SOC",
+          "unit": "%",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2267,
+          "name": "INV_ADVANCED_SETTINGS: LCD Screen Dim Timeout",
+          "unit": "s",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2268,
+          "len": 32,
+          "name": "INV_ADVANCED_SETTINGS: Configured Max Load",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2270,
+          "len": 32,
+          "name": "INV_ADVANCED_SETTINGS: Rated AC Capacity",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2273,
+          "name": "INV_ADVANCED_SETTINGS: Custom Function Enable Bits",
+          "outputs": [
+            {
+              "name": "INV_ADVANCED_SETTINGS: Custom Functionality",
+              "mask": 1,
+              "offset": 0,
+              "type": "enum",
+              "values": [
+                "Disabled",
+                "Enabled"
+              ]
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: Charging Mode Set",
+              "mask": 1,
+              "offset": 1,
+              "type": "enum",
+              "values": [
+                "Disabled",
+                "Enabled"
+              ]
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: Child Lock Status",
+              "mask": 1,
+              "offset": 2,
+              "type": "enum",
+              "values": [
+                "Unlocked",
+                "Locked"
+              ]
+            }
+          ]
+        },
+        {
+          "reg": 2275,
+          "name": "INV_ADVANCED_SETTINGS: Holding Mode Min SOC",
+          "unit": "%",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2277,
+          "len": 32,
+          "name": "INV_ADVANCED_SETTINGS: Auto-Sleep Time Remaining",
+          "unit": "min",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2279,
+          "name": "INV_ADVANCED_SETTINGS: LED Ring Config",
+          "outputs": [
+            {
+              "name": "INV_ADVANCED_SETTINGS: LED Color",
+              "mask": 255
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: LED Brightness",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2280,
+          "name": "INV_ADVANCED_SETTINGS: Pack Count Settings",
+          "outputs": [
+            {
+              "name": "INV_ADVANCED_SETTINGS: System Pack Count",
+              "mask": 255
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: Display Pack Count",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2281,
+          "name": "INV_ADVANCED_SETTINGS: Inverter Count Settings",
+          "outputs": [
+            {
+              "name": "INV_ADVANCED_SETTINGS: Set Inverter Count",
+              "mask": 255
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: Actual Inverter Count",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2283,
+          "name": "INV_ADVANCED_SETTINGS: SOC Holding Thresholds",
+          "outputs": [
+            {
+              "name": "INV_ADVANCED_SETTINGS: SOC Holding Enable",
+              "mask": 255,
+              "type": "enum",
+              "values": [
+                "Off",
+                "On"
+              ]
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: SOC High Threshold",
+              "mask": 255,
+              "offset": 8,
+              "unit": "%",
+              "state_class": "measurement"
+            }
+          ]
+        },
+        {
+          "reg": 2285,
+          "name": "INV_ADVANCED_SETTINGS: 12V Port Output Level",
+          "mask": 3,
+          "type": "enum",
+          "values": [
+            "Low",
+            "Medium",
+            "High",
+            "Max"
+          ]
+        },
+        {
+          "reg": 2287,
+          "name": "INV_ADVANCED_SETTINGS: System Design Capacity",
+          "scale": 1,
+          "unit": "Ah",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2288,
+          "name": "INV_ADVANCED_SETTINGS: System Actual Capacity",
+          "scale": 1,
+          "unit": "Ah",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2289,
+          "name": "INV_ADVANCED_SETTINGS: System Start Time (Y/M)",
+          "outputs": [
+            {
+              "name": "INV_ADVANCED_SETTINGS: Start Month",
+              "mask": 255
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: Start Year",
+              "mask": 255,
+              "offset": 8,
+              "subtract": -2000
+            }
+          ]
+        },
+        {
+          "reg": 2292,
+          "name": "INV_ADVANCED_SETTINGS: System Feature Flags",
+          "outputs": [
+            {
+              "name": "INV_ADVANCED_SETTINGS: Eco Mutex",
+              "mask": 1,
+              "offset": 0
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: Eco Mode Disable",
+              "mask": 1,
+              "offset": 1
+            },
+            {
+              "name": "INV_ADVANCED_SETTINGS: Backup Power Mode",
+              "mask": 1,
+              "offset": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "bulk_read": {
+      "slave_id": 0,
+      "read_start_reg": 2200,
+      "read_count": 84,
+      "registers": [
+        {
+          "reg": 2200,
+          "len": 64,
+          "ascii": true,
+          "name": "SLAVE0_AdvLoginPassword"
+        },
+        {
+          "reg": 2206,
+          "name": "SLAVE0_FactoryReset"
+        },
+        {
+          "reg": 2207,
+          "name": "SLAVE0_CtrlGrid"
+        },
+        {
+          "reg": 2208,
+          "name": "SLAVE0_CtrlFeedback"
+        },
+        {
+          "reg": 2209,
+          "name": "SLAVE0_InvVoltage",
+          "unit": "V",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2210,
+          "name": "SLAVE0_InvFreq",
+          "unit": "Hz",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2211,
+          "name": "SLAVE0_ChgMaxVoltage",
+          "unit": "V",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2212,
+          "name": "SLAVE0_PvChgMaxCurrent",
+          "unit": "A",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2213,
+          "name": "SLAVE0_GridMaxPower",
+          "unit": "W",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2214,
+          "name": "SLAVE0_GridMaxCurrent",
+          "unit": "A",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2215,
+          "name": "SLAVE0_FeedbackMaxPower",
+          "unit": "W",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2216,
+          "name": "SLAVE0_FeedbackMaxCurrent",
+          "unit": "A",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2217,
+          "name": "SLAVE0_GridOffAcRatePower",
+          "unit": "W",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2218,
+          "name": "SLAVE0_UserArea"
+        },
+        {
+          "reg": 2219,
+          "len": 96,
+          "name": "SLAVE0_PVParallelCtrl"
+        },
+        {
+          "reg": 2225,
+          "name": "SLAVE0_CtrlGridEnhanced"
+        },
+        {
+          "reg": 2226,
+          "name": "SLAVE0_SysSwitchRecovery"
+        },
+        {
+          "reg": 2227,
+          "name": "SLAVE0_MeterCtrl"
+        },
+        {
+          "reg": 2228,
+          "name": "SLAVE0_MeterType"
+        },
+        {
+          "reg": 2229,
+          "name": "SLAVE0_CtrlMultiInv"
+        },
+        {
+          "reg": 2230,
+          "name": "SLAVE0_InvAddr"
+        },
+        {
+          "reg": 2231,
+          "name": "SLAVE0_CT_Test",
+          "outputs": [
+            {
+              "name": "SLAVE0_CtTestResult",
+              "mask": 255
+            },
+            {
+              "name": "SLAVE0_CtTestTrigger",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2232,
+          "name": "SLAVE0_MeshLogicMask",
+          "outputs": [
+            {
+              "name": "SLAVE0_AtsEnable",
+              "mask": 1,
+              "offset": 0
+            },
+            {
+              "name": "SLAVE0_MultiInvOffGrid",
+              "mask": 1,
+              "offset": 2
+            },
+            {
+              "name": "SLAVE0_AuxiliaryWifiEnable",
+              "mask": 1,
+              "offset": 6
+            },
+            {
+              "name": "SLAVE0_GeneratorEnable",
+              "mask": 1,
+              "offset": 8
+            },
+            {
+              "name": "SLAVE0_MicroInvEnable",
+              "mask": 1,
+              "offset": 10
+            },
+            {
+              "name": "SLAVE0_PowerOptimizerEnable",
+              "mask": 1,
+              "offset": 12
+            },
+            {
+              "name": "SLAVE0_GridConnectionEnable",
+              "mask": 1,
+              "offset": 14
+            }
+          ]
+        },
+        {
+          "reg": 2243,
+          "name": "SLAVE0_ChargingPileVolt",
+          "unit": "V",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2244,
+          "name": "SLAVE0_CtRatio",
+          "outputs": [
+            {
+              "name": "SLAVE0_CtRatioPv",
+              "mask": 255
+            },
+            {
+              "name": "SLAVE0_CtRatioGrid",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2245,
+          "name": "SLAVE0_AcCtTest",
+          "outputs": [
+            {
+              "name": "SLAVE0_AcCtTestResult",
+              "mask": 255
+            },
+            {
+              "name": "SLAVE0_AcCtTestTrigger",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2246,
+          "name": "SLAVE0_GenSettings"
+        },
+        {
+          "reg": 2247,
+          "name": "SLAVE0_GenSocStart",
+          "unit": "%",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2248,
+          "name": "SLAVE0_GenSocStop",
+          "unit": "%",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2249,
+          "len": 144,
+          "name": "SLAVE0_GenWorkingTime",
+          "notes": "18-byte schedule for external generators"
+        },
+        {
+          "reg": 2258,
+          "name": "SLAVE0_GridUVValue",
+          "unit": "V",
+          "device_class": "voltage",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2259,
+          "name": "SLAVE0_GridUVTime",
+          "unit": "s",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2260,
+          "name": "SLAVE0_GridOVValue",
+          "unit": "V",
+          "device_class": "voltage",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2261,
+          "name": "SLAVE0_GridOVTime",
+          "unit": "s",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2267,
+          "name": "SLAVE0_GridMeterConfig",
+          "outputs": [
+            {
+              "name": "SLAVE0_MeterType",
+              "mask": 255
+            },
+            {
+              "name": "SLAVE0_MeterCtrl",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2269,
+          "name": "SLAVE0_PvAdvConfig",
+          "outputs": [
+            {
+              "name": "SLAVE0_PvAdvEnable",
+              "mask": 255
+            },
+            {
+              "name": "SLAVE0_PvCtrl",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2270,
+          "name": "SLAVE0_PhaseConfig",
+          "outputs": [
+            {
+              "name": "SLAVE0_PhaseVoltage",
+              "mask": 255
+            },
+            {
+              "name": "SLAVE0_PhaseMode",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2271,
+          "name": "SLAVE0_DcVoltSet",
+          "outputs": [
+            {
+              "name": "SLAVE0_DcVoltValue",
+              "mask": 255
+            },
+            {
+              "name": "SLAVE0_DcVoltEnable",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2272,
+          "name": "SLAVE0_GridMaxCurr2",
+          "unit": "A",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2274,
+          "name": "SLAVE0_SceneConfig",
+          "outputs": [
+            {
+              "name": "SLAVE0_SceneSub",
+              "mask": 255
+            },
+            {
+              "name": "SLAVE0_SceneUse",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2277,
+          "len": 32,
+          "name": "SLAVE0_BatteryCapacity",
+          "unit": "Wh",
+          "device_class": "energy",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 2279,
+          "name": "SLAVE0_BatterySpec",
+          "outputs": [
+            {
+              "name": "SLAVE0_BatteryType",
+              "mask": 255
+            },
+            {
+              "name": "SLAVE0_ModelType",
+              "mask": 255,
+              "offset": 8
+            }
+          ]
+        },
+        {
+          "reg": 2280,
+          "name": "SLAVE0_HeatPumpMask",
+          "len": 64
+        }
+      ]
+    }
+  },
+  {
+    "reg": 2401,
+    "name": "Grid Certification Country Code",
+    "notes": "Enum: UK, AU, DE, etc."
+  },
+  {
+    "reg": 2402,
+    "name": "Grid Under-Voltage Level 1",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2403,
+    "name": "Grid Under-Voltage Level 1 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2404,
+    "name": "Grid Under-Voltage Level 2",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2405,
+    "name": "Grid Under-Voltage Level 2 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2406,
+    "name": "Target Power Factor",
+    "signed": true,
+    "scale": 3,
+    "notes": "e.g., 900 -> 0.900"
+  },
+  {
+    "reg": 2411,
+    "name": "Grid Over-Voltage Level 1",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2412,
+    "name": "Grid Over-Voltage Level 1 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2413,
+    "name": "Grid Over-Voltage Level 2",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2414,
+    "name": "Grid Over-Voltage Level 2 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2419,
+    "name": "Grid Under-Frequency Level 1",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2420,
+    "name": "Grid Under-Frequency Level 1 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2421,
+    "name": "Grid Under-Frequency Level 2",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2422,
+    "name": "Grid Under-Frequency Level 2 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2427,
+    "name": "Grid Over-Frequency Level 1",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2428,
+    "name": "Grid Over-Frequency Level 1 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2429,
+    "name": "Grid Over-Frequency Level 2",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2430,
+    "name": "Grid Over-Frequency Level 2 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2435,
+    "name": "Grid Reconnect Voltage Lower Limit",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2436,
+    "name": "Grid Reconnect Voltage Upper Limit",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2437,
+    "name": "Grid Reconnect Frequency Lower Limit",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2438,
+    "name": "Grid Reconnect Frequency Upper Limit",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 2439,
+    "name": "Grid Reconnect Delay",
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "bulk_read": {
+      "read_start_reg": 3000,
+      "read_count": 26,
+      "registers": [
+        {
+          "reg": 3000,
+          "name": "LOG_HISTORY_INFO: Total History Log Pages"
+        },
+        {
+          "reg": 3001,
+          "name": "LOG_HISTORY_INFO: Active Log Page Index"
+        },
+        {
+          "reg": 3002,
+          "name": "LOG_HISTORY_INFO: System Working Mode",
+          "type": "enum",
+          "values": [
+            "Unknown",
+            "Standalone",
+            "Parallel",
+            "Master/Slave"
+          ]
+        },
+        {
+          "reg": 3003,
+          "name": "LOG_HISTORY_INFO: Global Charge Current Limit",
+          "unit": "A",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 3004,
+          "name": "LOG_HISTORY_INFO: Global Discharge Current Limit",
+          "unit": "A",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 3007,
+          "name": "LOG_HISTORY_INFO: AC Master Switch",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "reg": 3008,
+          "name": "LOG_HISTORY_INFO: DC Master Switch",
+          "type": "enum",
+          "values": [
+            "Off",
+            "On"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "bulk_read": {
+      "slave_id": 41,
+      "read_start_reg": 6000,
+      "read_count": 35,
+      "registers": [
+        {
+          "reg": 6000,
+          "name": "Battery Platform Type",
+          "type": "enum",
+          "values": [
+            "Unknown",
+            "Low Voltage",
+            "High Voltage"
+          ]
+        },
+        {
+          "reg": 6001,
+          "name": "BMS Logical Hub Count"
+        },
+        {
+          "reg": 6002,
+          "name": "Battery System Online Mask"
+        },
+        {
+          "reg": 6003,
+          "name": "Aggregate Battery Voltage",
+          "scale": 1,
+          "unit": "V",
+          "device_class": "voltage",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6004,
+          "name": "Aggregate Battery Current",
+          "signed": true,
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6005,
+          "name": "Aggregate SOC",
+          "unit": "%",
+          "device_class": "battery",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6006,
+          "name": "Aggregate SOH",
+          "unit": "%",
+          "device_class": "battery",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6007,
+          "name": "BMS Average Temperature",
+          "subtract": 40,
+          "unit": "°C",
+          "device_class": "temperature",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6008,
+          "name": "System Running Status Index"
+        },
+        {
+          "reg": 6009,
+          "name": "Battery Charging Status Index"
+        },
+        {
+          "reg": 6010,
+          "name": "BMS Requested Max Voltage",
+          "scale": 1,
+          "unit": "V",
+          "device_class": "voltage",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6011,
+          "name": "BMS Requested Max Charge Current",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6012,
+          "name": "BMS Allowed Max Discharge Current",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6013,
+          "name": "BMS Internal Relay Status",
+          "notes": "3 = Both Charge/Discharge relays energized"
+        },
+        {
+          "reg": 6016,
+          "name": "BMS MOSFET Gate States",
+          "outputs": [
+            {
+              "name": "Charging Path Open",
+              "mask": 1,
+              "offset": 0,
+              "type": "enum",
+              "values": [
+                "Closed",
+                "Open"
+              ]
+            },
+            {
+              "name": "Discharging Path Open",
+              "mask": 1,
+              "offset": 1,
+              "type": "enum",
+              "values": [
+                "Closed",
+                "Open"
+              ]
+            }
+          ]
+        },
+        {
+          "reg": 6017,
+          "name": "Estimated Time to Full",
+          "unit": "min",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6018,
+          "name": "Estimated Time to Empty",
+          "unit": "min",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6029,
+          "name": "BMS Protection Status 1",
+          "notes": "Critical Protection Bitmask"
+        },
+        {
+          "reg": 6030,
+          "name": "BMS Protection Status 2",
+          "notes": "Thermal/Current Protection Bitmask"
+        },
+        {
+          "reg": 6031,
+          "name": "System Battery Fault Mask"
+        },
+        {
+          "reg": 6033,
+          "name": "Bcu Balance Power Consumption",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        }
+      ]
+    }
+  },
+  {
+    "bulk_read": {
+      "slave_id": 41,
+      "read_start_reg": 6100,
+      "read_count": 85,
+      "registers": [
+        {
+          "reg": 6100,
+          "name": "Pack Index ID"
+        },
+        {
+          "reg": 6101,
+          "len": 6,
+          "ascii": true,
+          "name": "Pack Model Name",
+          "notes": "Expected: HV800"
+        },
+        {
+          "reg": 6107,
+          "len": 64,
+          "name": "Pack Serial Number Block"
+        },
+        {
+          "reg": 6111,
+          "name": "Pack Precise Voltage",
+          "scale": 1,
+          "unit": "V",
+          "device_class": "voltage",
+          "notes": "0.1V resolution in your trace",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6112,
+          "name": "Pack Real-time Current",
+          "signed": true,
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6113,
+          "name": "Pack SOC",
+          "unit": "%",
+          "device_class": "battery",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6114,
+          "name": "Pack SOH",
+          "unit": "%",
+          "device_class": "battery",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6115,
+          "name": "Pack Average Temp",
+          "subtract": 40,
+          "unit": "°C",
+          "device_class": "temperature",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6124,
+          "name": "BMS Internal Running Status"
+        },
+        {
+          "reg": 6125,
+          "name": "BMS Active Charging Stage"
+        },
+        {
+          "reg": 6129,
+          "name": "Pack Full Capacity Estimate",
+          "unit": "Ah",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 6144,
+          "name": "Pack Protection Bitmask"
+        },
+        {
+          "reg": 6146,
+          "len": 48,
+          "name": "BMS Critical Hardware Errors"
+        },
+        {
+          "reg": 6151,
+          "name": "Legacy Pack Cell Count"
+        },
+        {
+          "reg": 6152,
+          "name": "Max Theoretical Cell Count"
+        },
+        {
+          "reg": 6153,
+          "name": "Active Cell Count",
+          "notes": "Source of Truth for cell loops (112)"
+        },
+        {
+          "reg": 6154,
+          "name": "Physical BMU Count",
+          "notes": "Source of Truth for pack count (7)"
+        },
+        {
+          "reg": 6156,
+          "name": "BMU Hardware Profile ID"
+        },
+        {
+          "reg": 6173,
+          "name": "Firmware Module Count"
+        },
+        {
+          "reg": 6173,
+          "name": "Firmware Module Count Block",
+          "type": "repeating_count",
+          "len": 400,
+          "count_offset": 0,
+          "start_offset": 1,
+          "block_regs": 3,
+          "outputs": [
+            {
+              "reg_offset": 0,
+              "name": "Firmware Module ID"
+            },
+            {
+              "reg_offset": 1,
+              "name": "Firmware Version",
+              "len": 32
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "reg": 7000,
+    "name": "Active Pack ID",
+    "notes": "0=Pack 1, 1=Pack 2, etc."
+  },
+  {
+    "reg": 7001,
+    "name": "Off-Grid Heating Adaptation",
+    "type": "enum",
+    "values": [
+      "Off",
+      "On"
+    ],
+    "notes": "0: OFF / 1: ON"
+  },
+  {
+    "reg": 7002,
+    "name": "Manual Battery Heating",
+    "type": "enum",
+    "values": [
+      "Off",
+      "On"
+    ],
+    "notes": "0: OFF / 1: ON"
+  },
+  {
+    "reg": 7004,
+    "name": "Number of Parallel Units in Pack"
+  },
+  {
+    "reg": 7005,
+    "name": "Auto-Heating Start Threshold",
+    "notes": "Bits / Enum"
+  },
+  {
+    "reg": 7006,
+    "name": "Deep Discharge Mode",
+    "type": "enum",
+    "values": [
+      "Off",
+      "On"
+    ],
+    "notes": "0: OFF / 1: ON"
+  },
+  {
+    "reg": 7010,
+    "name": "BMS Communication Protocol Type",
+    "type": "enum"
+  },
+  {
+    "reg": 7011,
+    "name": "BMS Hardware Interface Type",
+    "type": "enum"
+  },
+  {
+    "bulk_read": {
+      "slave_id": 41,
+      "read_start_reg": 7200,
+      "read_count": 100,
+      "registers": [
+        {
+          "reg": 7200,
+          "name": "BMU Interleaved Metadata",
+          "type": "segmented_repeating",
+          "len": 800,
+          "count": 7,
+          "segments": [
+            {
+              "start_offset": 0,
+              "stride": 4,
+              "outputs": [
+                {
+                  "reg_offset": 0,
+                  "len": 32,
+                  "name": "BMU Unique ID"
+                },
+                {
+                  "reg_offset": 2,
+                  "name": "BMU Status Flags",
+                  "notes": "Expected 0250 (592)"
+                }
+              ]
+            },
+            {
+              "start_offset": 28,
+              "stride": 2,
+              "outputs": [
+                {
+                  "reg_offset": 0,
+                  "name": "BMU Fault Bitmask"
+                }
+              ]
+            },
+            {
+              "start_offset": 42,
+              "stride": 1,
+              "outputs": [
+                {
+                  "reg_offset": 0,
+                  "name": "NTC and Cell Counts",
+                  "outputs": [
+                    {
+                      "name": "Active Cells",
+                      "mask": 255
+                    },
+                    {
+                      "name": "Active NTCs",
+                      "offset": 8,
+                      "mask": 255
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "reg": 19001,
+    "len": 16,
+    "name": "WT Input Voltage",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "notes": "V2 Protocol - May be encrypted",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 19002,
+    "len": 16,
+    "name": "WT Input Current",
+    "scale": 1,
+    "unit": "A",
+    "device_class": "current",
+    "notes": "V2 Protocol - May be encrypted",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 19003,
+    "len": 32,
+    "name": "WT Input Power",
+    "unit": "W",
+    "device_class": "power",
+    "notes": "V2 Protocol - May be encrypted",
+    "no_word_swap": true,
+    "state_class": "measurement"
+  },
+  {
+    "reg": 19005,
+    "len": 16,
+    "name": "WT Working Status",
+    "type": "enum",
+    "values": [
+      "Standby",
+      "Charging",
+      "Braking",
+      "Fault"
+    ],
+    "notes": "V2 Protocol - May be encrypted"
+  },
+  {
+    "reg": 19006,
+    "len": 32,
+    "name": "WT Total Energy",
+    "scale": 1,
+    "unit": "kWh",
+    "device_class": "energy",
+    "notes": "V2 Protocol - May be encrypted",
+    "no_word_swap": true,
+    "state_class": "total_increasing"
+  },
+  {
+    "reg": 19010,
+    "len": 16,
+    "name": "WT Brake State",
+    "type": "enum",
+    "values": [
+      "Normal",
+      "Braking"
+    ],
+    "notes": "V2 Protocol - May be encrypted"
+  },
+  {
+    "reg": 19011,
+    "len": 16,
+    "name": "WT Fan Speed",
+    "unit": "RPM",
+    "notes": "V2 Protocol - May be encrypted",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 19101,
+    "len": 16,
+    "name": "Cluster Node ID",
+    "notes": "V2 Protocol - May be encrypted"
+  },
+  {
+    "reg": 19102,
+    "len": 16,
+    "name": "Node Online Status",
+    "type": "enum",
+    "values": [
+      "Offline",
+      "Online"
+    ],
+    "notes": "V2 Protocol - May be encrypted"
+  },
+  {
+    "reg": 19103,
+    "len": 16,
+    "name": "Node Type",
+    "type": "enum",
+    "values": [
+      "Master",
+      "Slave",
+      "Observer"
+    ],
+    "notes": "V2 Protocol - May be encrypted"
+  },
+  {
+    "reg": 19105,
+    "len": 16,
+    "name": "Heartbeat Interval",
+    "unit": "s",
+    "notes": "V2 Protocol - May be encrypted",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 19110,
+    "len": 32,
+    "name": "Sync Clock Time",
+    "notes": "V2 Protocol - Unix Timestamp. May be encrypted",
+    "no_word_swap": true
+  },
+  {
+    "reg": 40001,
+    "len": 32,
+    "name": "History Total Record Count",
+    "notes": "V2 Protocol - May be encrypted",
+    "no_word_swap": true
+  },
+  {
+    "reg": 40003,
+    "len": 32,
+    "name": "History Current Record Index",
+    "notes": "V2 Protocol - Write index to move window. May be encrypted",
+    "no_word_swap": true
+  },
+  {
+    "reg": 40005,
+    "len": 16,
+    "name": "History Records per Read",
+    "notes": "V2 Protocol - May be encrypted"
+  },
+  {
+    "reg": 40006,
+    "name": "Grid Under-Voltage 1 Value",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40007,
+    "name": "Grid Under-Voltage 1 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40008,
+    "name": "Grid Under-Voltage 2 Value",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40009,
+    "name": "Grid Under-Voltage 2 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40010,
+    "name": "Grid Over-Voltage 1 Value",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40011,
+    "name": "Grid Over-Voltage 1 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40012,
+    "name": "Grid Over-Voltage 2 Value",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40013,
+    "name": "Grid Over-Voltage 2 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40014,
+    "name": "Grid Under-Frequency 1 Value",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40015,
+    "name": "Grid Under-Frequency 1 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40016,
+    "name": "Grid Under-Frequency 2 Value",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40017,
+    "name": "Grid Under-Frequency 2 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40018,
+    "name": "Grid Over-Frequency 1 Value",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40019,
+    "name": "Grid Over-Frequency 1 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40020,
+    "name": "Grid Over-Frequency 2 Value",
+    "scale": 2,
+    "unit": "Hz",
+    "device_class": "frequency",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 40021,
+    "name": "Grid Over-Frequency 2 Time",
+    "scale": 2,
+    "unit": "s",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 1108,
+    "name": "Unknown Reg 1108",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1109,
+    "name": "Unknown Reg 1109",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1111,
+    "name": "Unknown Reg 1111",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1112,
+    "name": "Unknown Reg 1112",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1113,
+    "name": "Unknown Reg 1113",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1114,
+    "name": "Unknown Reg 1114",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1115,
+    "name": "Unknown Reg 1115",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1116,
+    "name": "Unknown Reg 1116",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1117,
+    "name": "Unknown Reg 1117",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1118,
+    "name": "Unknown Reg 1118",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1132,
+    "name": "Unknown Reg 1132",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 1148,
+    "name": "Unknown Reg 1148",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 2003,
+    "name": "Unknown Reg 2003",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 2004,
+    "name": "Unknown Reg 2004",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 2410,
+    "name": "Unknown Reg 2410",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6102,
+    "name": "Unknown Reg 6102",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6103,
+    "name": "Unknown Reg 6103",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6108,
+    "name": "Unknown Reg 6108",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6109,
+    "name": "Unknown Reg 6109",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6116,
+    "name": "Unknown Reg 6116",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6117,
+    "name": "Unknown Reg 6117",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6118,
+    "name": "Unknown Reg 6118",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6119,
+    "name": "Unknown Reg 6119",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6120,
+    "name": "Unknown Reg 6120",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6121,
+    "name": "Unknown Reg 6121",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6122,
+    "name": "Unknown Reg 6122",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6123,
+    "name": "Unknown Reg 6123",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6128,
+    "name": "Unknown Reg 6128",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6131,
+    "name": "Unknown Reg 6131",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6132,
+    "name": "Unknown Reg 6132",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6133,
+    "name": "Unknown Reg 6133",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6134,
+    "name": "Unknown Reg 6134",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6135,
+    "name": "Unknown Reg 6135",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6136,
+    "name": "Unknown Reg 6136",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6137,
+    "name": "Unknown Reg 6137",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6138,
+    "name": "Unknown Reg 6138",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6139,
+    "name": "Unknown Reg 6139",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6140,
+    "name": "Unknown Reg 6140",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6141,
+    "name": "Unknown Reg 6141",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6143,
+    "name": "Unknown Reg 6143",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6150,
+    "name": "Unknown Reg 6150",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6151,
+    "name": "Unknown Reg 6151",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6152,
+    "name": "Unknown Reg 6152",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6153,
+    "name": "Unknown Reg 6153",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6168,
+    "name": "Unknown Reg 6168",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6173,
+    "name": "Unknown Reg 6173",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6174,
+    "name": "Unknown Reg 6174",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6176,
+    "name": "Unknown Reg 6176",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6177,
+    "name": "Unknown Reg 6177",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6179,
+    "name": "Unknown Reg 6179",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6180,
+    "name": "Unknown Reg 6180",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6182,
+    "name": "Unknown Reg 6182",
+    "notes": "non-zero"
+  }
+]

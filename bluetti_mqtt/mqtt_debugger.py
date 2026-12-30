@@ -348,8 +348,9 @@ class WriteSingleRegisterV2(WriteSingleRegister):
         return struct.unpack('!H', decrypted_body[4:6])[0]
 
 
-def get_command_fields(args: Namespace) -> List[Dict[str, Any]]:
-    with open(args.config, "r") as config_file:
+def get_command_fields(args: Namespace, config_path: Optional[str] = None) -> List[Dict[str, Any]]:
+    path = config_path or args.config
+    with open(path, "r") as config_file:
         config = json.load(config_file)
         if not isinstance(config, list):
             return []
@@ -912,6 +913,8 @@ def process_and_publish(command_info: Dict[str, Any], data: bytes, device_name: 
                                 payload['unit_of_measurement'] = output['unit']
                             if 'state_class' in output:
                                 payload['state_class'] = output['state_class']
+                            elif output.get('unit') in ('mV', '°C', 'V', 'A', 'W', '%', 'Hz'):
+                                payload['state_class'] = 'measurement'
 
                             if mqtt_client:
                                 mqtt_client.publish(discovery_topic, json.dumps(payload), retain=True)
@@ -1555,6 +1558,7 @@ async def async_main():  # noqa: C901
     parser.add_argument("--env-file", type=str, help="Path to .env configuration file")
     parser.add_argument("--device-id", default="1", help="Device ID suffix for entity IDs (e.g. 1 -> ep2000_1)")
     parser.add_argument("--scan-interval", type=int, help="Scan interval in seconds")
+    parser.add_argument("--schedules", type=str, help="Comma-separated interval:path pairs, e.g. '10:realtime.json,900:medium.json,3600:static.json'")
 
     parser.add_argument("--mqtt-broker", type=str, help="MQTT broker address")
     parser.add_argument("--mqtt-port", type=int, help="MQTT broker port")
@@ -1667,8 +1671,18 @@ async def async_main():  # noqa: C901
 
 
 
-        last_config_mtime = 0
-        commands_to_poll = []
+        schedule_state = [
+            {"interval": interval, "path": path, "mtime": 0.0, "commands": [], "next_due": 0.0}
+            for interval, path in args.schedules
+        ]
+        # Parse plaintext slaves once
+        plaintext_slaves = set()
+        if hasattr(args, 'plaintext_slaves') and args.plaintext_slaves:
+            try:
+                plaintext_slaves = set(int(s.strip()) for s in args.plaintext_slaves.split(','))
+            except ValueError:
+                logging.warning(f"Invalid plaintext-slaves format: {args.plaintext_slaves}")
+
         waiting_for_connection = False
 
         while True:
@@ -1680,116 +1694,111 @@ async def async_main():  # noqa: C901
                 continue
             
             if waiting_for_connection:
-                 print("Connected!")
-                 waiting_for_connection = False
+                print("Connected!")
+                waiting_for_connection = False
 
-            try:
-                current_config_mtime = os.path.getmtime(args.config)
-                if current_config_mtime != last_config_mtime:
-                    print("Config file has changed. Reloading and running discovery...")
-                    last_config_mtime = current_config_mtime
-                    DISCOVERED_DYNAMIC_REGS.clear()
-                    commands_to_poll = get_command_fields(args)
+            now = time.monotonic()
+            due_schedules = [s for s in schedule_state if s["next_due"] <= now]
 
-                    # Perform Home Assistant discovery
-                    print(f"Publishing {len(commands_to_poll)} Home Assistant auto-discovery configs...")
-                    for command_info in commands_to_poll:
-                        # Skip dynamic types that register themselves during the polling loop
-                        if command_info.get('type') in ['dynamic_bmu_block', 'repeating_nonzero', 'repeating_count']:
-                            continue
-                        
-                        # Skip paginated registers - they will be discovered dynamically during polling
-                        if command_info.get('pagination_selector') is not None:
-                            continue
-
-                        register = command_info.get('reg')
-                        if register is None:
-                            continue
-
-                        outputs = command_info.get('outputs', [command_info])
-                        is_split = 'outputs' in command_info
-
-                        for output in outputs:
-                            output_name = output.get('name')
-                            if not output_name:
+            for sched in due_schedules:
+                sched_path = sched["path"]
+                sched_label = os.path.basename(sched_path)
+                try:
+                    current_mtime = os.path.getmtime(sched_path)
+                    if current_mtime != sched["mtime"]:
+                        print(f"[{sched_label}] Config changed. Reloading and running discovery...")
+                        sched["mtime"] = current_mtime
+                        sched["commands"] = get_command_fields(args, config_path=sched_path)
+                        print(f"[{sched_label}] Publishing {len(sched['commands'])} Home Assistant auto-discovery configs...")
+                        for command_info in sched["commands"]:
+                            if command_info.get('type') in ['dynamic_bmu_block', 'repeating_nonzero', 'repeating_count']:
+                                continue
+                            if command_info.get('pagination_selector') is not None:
                                 continue
 
-                            slave_id = get_target_slave_id(command_info)
-                            trigger_reg = command_info.get('trigger_reg')
-                            trigger_val = command_info.get('trigger_val')
-                            slave_suffix = f"_s{slave_id}" if slave_id != 1 else ""
-                            trigger_suffix = f"_t{trigger_val}" if trigger_reg is not None else ""
-                            display_reg = get_display_register(register, output)
-                            topic_suffix = get_topic_suffix(output, is_split)
-                            id_suffix = get_id_suffix(output, is_split)
-                            unique_id = f"{device_name}_{display_reg.replace('.', '_')}{id_suffix}{slave_suffix}{trigger_suffix}"
-                            discovery_topic = f"homeassistant/sensor/{unique_id}/config"
-                            state_topic = f"bluetti_{device_name}/{display_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
+                            register = command_info.get('reg')
+                            if register is None:
+                                continue
 
-                            payload = {
-                                "name": f"{display_reg} {output_name}",
-                                "state_topic": state_topic,
-                                "unique_id": unique_id,
-                                "object_id": unique_id,
-                                "json_attributes_topic": state_topic,
-                                "value_template": "{{ value_json.value }}",
-                                **build_availability_fields(availability_topic),
-                                "device": {
-                                    "identifiers": [device.address],
-                                    "name": display_name,
-                                    "model": device.type,
-                                    "manufacturer": "Bluetti"
+                            outputs = command_info.get('outputs', [command_info])
+                            is_split = 'outputs' in command_info
+
+                            for output in outputs:
+                                output_name = output.get('name')
+                                if not output_name:
+                                    continue
+
+                                slave_id = get_target_slave_id(command_info)
+                                trigger_reg = command_info.get('trigger_reg')
+                                trigger_val = command_info.get('trigger_val')
+                                slave_suffix = f"_s{slave_id}" if slave_id != 1 else ""
+                                trigger_suffix = f"_t{trigger_val}" if trigger_reg is not None else ""
+                                display_reg = get_display_register(register, output)
+                                topic_suffix = get_topic_suffix(output, is_split)
+                                id_suffix = get_id_suffix(output, is_split)
+                                unique_id = f"{device_name}_{display_reg.replace('.', '_')}{id_suffix}{slave_suffix}{trigger_suffix}"
+                                discovery_topic = f"homeassistant/sensor/{unique_id}/config"
+                                state_topic = f"bluetti_{device_name}/{display_reg}{topic_suffix}{slave_suffix}{trigger_suffix}/state"
+
+                                payload = {
+                                    "name": f"{display_reg} {output_name}",
+                                    "state_topic": state_topic,
+                                    "unique_id": unique_id,
+                                    "object_id": unique_id,
+                                    "json_attributes_topic": state_topic,
+                                    "value_template": "{{ value_json.value }}",
+                                    **build_availability_fields(availability_topic),
+                                    "device": {
+                                        "identifiers": [device.address],
+                                        "name": display_name,
+                                        "model": device.type,
+                                        "manufacturer": "Bluetti"
+                                    }
                                 }
-                            }
-                            if 'device_class' in output:
-                                payload['device_class'] = output['device_class']
-                            if 'unit' in output:
-                                payload['unit_of_measurement'] = output['unit']
-                            if 'state_class' in output:
-                                payload['state_class'] = output['state_class']
+                                if 'device_class' in output:
+                                    payload['device_class'] = output['device_class']
+                                if 'unit' in output:
+                                    payload['unit_of_measurement'] = output['unit']
+                                if 'state_class' in output:
+                                    payload['state_class'] = output['state_class']
 
-                            if mqtt_client:
-                                mqtt_client.publish(discovery_topic, json.dumps(payload), retain=True)
+                                if mqtt_client:
+                                    mqtt_client.publish(discovery_topic, json.dumps(payload), retain=True)
+                except Exception as e:
+                    print(f"[{sched_label}] Error loading or processing config file: {e}")
+                    sched["next_due"] = time.monotonic() + sched["interval"]
+                    continue
 
-            except Exception as e:
-                print(f"Error loading or processing config file: {e}")
-                await asyncio.sleep(args.scan_interval)
-                continue
+                duration = await poll_device_registers(
+                    client=client,
+                    client_task=client_task,
+                    commands_to_poll=sched["commands"],
+                    device_name=device_name,
+                    mqtt_client=mqtt_client,
+                    device_address=device.address,
+                    slave_switch_delay=args.slave_switch_delay,
+                    disconnect_on_slave_change=args.disconnect_on_slave_change,
+                    max_group_size=args.max_group_size,
+                    force_protocol=args.force_protocol,
+                    debug_logging=args.debug,
+                    plaintext_slaves=plaintext_slaves,
+                    device_type=device.type,
+                    display_name=display_name
+                )
 
-            # Parse plaintext slaves
-            plaintext_slaves = set()
-            if hasattr(args, 'plaintext_slaves') and args.plaintext_slaves:
-                try:
-                    plaintext_slaves = set(int(s.strip()) for s in args.plaintext_slaves.split(','))
-                except ValueError:
-                    logging.warning(f"Invalid plaintext-slaves format: {args.plaintext_slaves}")
+                timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                print(f"[{timestamp}] [{sched_label}] Polling complete in {duration:.2f}s (interval {sched['interval']}s).")
+                sched["next_due"] = time.monotonic() + sched["interval"]
 
-            # Poll device registers using the extracted function
-            duration = await poll_device_registers(
-                client=client,
-                client_task=client_task,
-                commands_to_poll=commands_to_poll,
-                device_name=device_name,
-                mqtt_client=mqtt_client,
-                device_address=device.address,
-                slave_switch_delay=args.slave_switch_delay,
-                disconnect_on_slave_change=args.disconnect_on_slave_change,
-                max_group_size=args.max_group_size,
-                force_protocol=args.force_protocol,
-                debug_logging=args.debug,
-                plaintext_slaves=plaintext_slaves,
-                device_type=device.type,
-                display_name=display_name
-            )
+                if stop_event.is_set():
+                    break
 
-            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            print(f"[{timestamp}] Polling complete in {duration:.2f} seconds. Waiting for {args.scan_interval} seconds...")
-            
             if args.run_once or stop_event.is_set():
                 break
 
+            sleep_s = max(0.1, min(s["next_due"] for s in schedule_state) - time.monotonic())
             try:
-                await asyncio.wait_for(stop_event.wait(), timeout=args.scan_interval)
+                await asyncio.wait_for(stop_event.wait(), timeout=sleep_s)
                 if stop_event.is_set():
                     print("Shutdown signal received. Exiting loop.")
                     break

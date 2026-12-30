@@ -1,0 +1,1027 @@
+[
+  {
+    "bulk_read": {
+      "slave_id": 0,
+      "delay": 0.2,
+      "registers": [
+        {
+          "reg": 21000,
+          "name": "NODE_INFO: Block Header Version",
+          "notes": "Returns discovery process status/version"
+        },
+        {
+          "reg": 21001,
+          "name": "NODE_INFO: Total Node Count",
+          "notes": "node count"
+        }
+      ]
+    }
+  },
+  {
+    "reg": 1,
+    "name": "Device Base Configuration: Region Spec & Voltage Type",
+    "outputs": [
+      {
+        "name": "Region Spec",
+        "mask": 255,
+        "offset": 8,
+        "type": "enum",
+        "values": [
+          "Unknown",
+          "US",
+          "JP",
+          "EU/UK_HES",
+          "AU/ANZ",
+          "CN",
+          "AF",
+          "DE",
+          "TW",
+          "UK"
+        ],
+        "notes": "DeviceSpec enum: 1=US, 2=JP, 3=EU/UK_HES, 4=AU/ANZ, 5=CN, 6=AF, 7=DE, 8=TW, 9=UK"
+      },
+      {
+        "name": "Voltage Type",
+        "mask": 255,
+        "type": "enum",
+        "values": [
+          "Low Volt 100-120V",
+          "High Volt 220-240V"
+        ],
+        "notes": "0=Low Volt 100-120V, 1=High Volt 220-240V"
+      }
+    ]
+  },
+  {
+    "reg": 5,
+    "name": "WinterMode",
+    "type": "enum",
+    "values": [
+      "Disabled",
+      "Enabled"
+    ],
+    "notes": "Low-temp heater/protection logic"
+  },
+  {
+    "reg": 6,
+    "name": "Device Base Configuration: Bluetooth Settings",
+    "outputs": [
+      {
+        "name": "Bluetooth Password Enable",
+        "mask": 3,
+        "offset": 0,
+        "type": "enum",
+        "values": [
+          "Disabled",
+          "Enabled"
+        ],
+        "notes": "0=Disabled, 1=Enabled - triggers reading regs 7-9 for password"
+      },
+      {
+        "name": "Guest Mode Enable",
+        "mask": 3,
+        "offset": 2,
+        "type": "enum",
+        "values": [
+          "Disabled",
+          "Enabled"
+        ],
+        "notes": "0=Disabled, 1=Enabled"
+      }
+    ]
+  },
+  {
+    "reg": 7,
+    "name": "Device Base Configuration: Bluetooth Password Char 1-2",
+    "ascii": true,
+    "byte_swap": true,
+    "notes": "Only present/read if BtPswEnable == 1"
+  },
+  {
+    "reg": 8,
+    "name": "Device Base Configuration: Bluetooth Password Char 3-4",
+    "ascii": true,
+    "byte_swap": true
+  },
+  {
+    "reg": 9,
+    "name": "Device Base Configuration: Bluetooth Password Char 5-6",
+    "ascii": true,
+    "byte_swap": true
+  },
+  {
+    "reg": 10,
+    "name": "MicroInvEnable",
+    "type": "enum",
+    "values": [
+      "Disabled",
+      "Enabled"
+    ],
+    "notes": "AC-coupled solar support"
+  },
+  {
+    "reg": 15,
+    "name": "Protocol Major Version",
+    "len": 16,
+    "notes": "V1/Legacy Protocol"
+  },
+  {
+    "reg": 16,
+    "name": "Protocol Firmware Version",
+    "len": 16,
+    "notes": "V1/Legacy Protocol"
+  },
+  {
+    "reg": 700,
+    "name": "OTA Master Switch",
+    "notes": "Triggers the firmware update sequence. Monitoring only."
+  },
+  {
+    "reg": 720,
+    "name": "OTA Group",
+    "mask": 255,
+    "notes": "1:INV, 2:PACK, 3:IOT, 4:LCD, 5:ATS"
+  },
+  {
+    "reg": 722,
+    "name": "Module 1 OTA Status",
+    "notes": "Status of the first file in the update bundle."
+  },
+  {
+    "reg": 723,
+    "name": "Module 1 OTA File Step",
+    "notes": "Current transfer step/block for Module 1."
+  },
+  {
+    "reg": 724,
+    "name": "Module 1 Processor Type",
+    "notes": "1=ARM, 2=DSP, 3=BMS"
+  },
+  {
+    "reg": 725,
+    "name": "Module 1 Firmware Depth"
+  },
+  {
+    "reg": 726,
+    "name": "Module 1 Upgrade Progress",
+    "unit": "%",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 727,
+    "name": "Module 1 OTA Error Code",
+    "notes": "0=Success. Non-zero=Specific failure reason."
+  },
+  {
+    "bulk_read": {
+      "read_start_reg": 1100,
+      "read_count": 70,
+      "registers": [
+        {
+          "reg": 1101,
+          "len": 6,
+          "ascii": true,
+          "name": "INV_BASE_INFO: Model Name",
+          "notes": "Legacy Protocol Version is also at this address"
+        },
+        {
+          "reg": 1107,
+          "len": 64,
+          "name": "INV_BASE_INFO: Inverter SN"
+        },
+        {
+          "reg": 1149,
+          "name": "INV_BASE_INFO: Voltage Type",
+          "type": "enum",
+          "values": [
+            "Low (110V)",
+            "High (230V)"
+          ],
+          "notes": "0: Low (110V), 1: High (230V)"
+        },
+        {
+          "reg": 1150,
+          "name": "INV_BASE_INFO: Internal Padding",
+          "notes": "Reserved"
+        },
+        {
+          "reg": 1151,
+          "name": "INV_BASE_INFO: Ambient Temp",
+          "subtract": 40,
+          "unit": "°C",
+          "device_class": "temperature",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1152,
+          "name": "INV_BASE_INFO: Max Inverter Temp",
+          "subtract": 40,
+          "unit": "°C",
+          "device_class": "temperature",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1153,
+          "name": "INV_BASE_INFO: PV DCDC Max Temp",
+          "subtract": 40,
+          "unit": "°C",
+          "device_class": "temperature",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1154,
+          "name": "INV_BASE_INFO: Firmware Feature Flags",
+          "notes": "fmVerDiff"
+        },
+        {
+          "reg": 1155,
+          "name": "INV_BASE_INFO: Max Charge Power Limit L1",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1156,
+          "name": "INV_BASE_INFO: Max Charge Power Limit L2",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1157,
+          "name": "INV_BASE_INFO: Max Charge Power Limit L3",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1158,
+          "name": "INV_BASE_INFO: Max Discharge Power Limit L1",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1159,
+          "name": "INV_BASE_INFO: Max Discharge Power Limit L2",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1160,
+          "name": "INV_BASE_INFO: Max Discharge Power Limit L3",
+          "unit": "W",
+          "device_class": "power",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1161,
+          "name": "INV_BASE_INFO: Rated Input Current L1",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1162,
+          "name": "INV_BASE_INFO: Rated Input Current L2",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1163,
+          "name": "INV_BASE_INFO: Rated Input Current L3",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1164,
+          "name": "INV_BASE_INFO: Rated Output Current L1",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1165,
+          "name": "INV_BASE_INFO: Rated Output Current L2",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1166,
+          "name": "INV_BASE_INFO: Rated Output Current L3",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1167,
+          "name": "INV_BASE_INFO: Rated Grid Input Current L1",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1168,
+          "name": "INV_BASE_INFO: Rated Grid Input Current L2",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        },
+        {
+          "reg": 1169,
+          "name": "INV_BASE_INFO: Rated Grid Input Current L3",
+          "scale": 1,
+          "unit": "A",
+          "device_class": "current",
+          "state_class": "measurement"
+        }
+      ]
+    }
+  },
+  {
+    "reg": 1700,
+    "name": "INV_METER_INFO: Meter Model Name",
+    "len": 5,
+    "ascii": true,
+    "notes": "Registers 1700-1705 (12 bytes)"
+  },
+  {
+    "reg": 1705,
+    "name": "INV_METER_INFO: Meter Serial Number",
+    "len": 4,
+    "ascii": true,
+    "notes": "Registers 1706-1711 (12 bytes)"
+  },
+  {
+    "reg": 11000,
+    "len": 6,
+    "ascii": true,
+    "name": "IoT Model Name"
+  },
+  {
+    "reg": 11006,
+    "len": 64,
+    "name": "IoT Serial Number"
+  },
+  {
+    "reg": 11014,
+    "len": 32,
+    "name": "IoT Software Version",
+    "notes": "Major.Minor.Build"
+  },
+  {
+    "reg": 11016,
+    "len": 32,
+    "name": "RF Version"
+  },
+  {
+    "reg": 11018,
+    "name": "IoT Control Status",
+    "outputs": [
+      {
+        "name": "WiFi Active",
+        "offset": 0,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "Inactive",
+          "Active"
+        ]
+      },
+      {
+        "name": "4G Active",
+        "offset": 1,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "Inactive",
+          "Active"
+        ]
+      },
+      {
+        "name": "Ethernet Active",
+        "offset": 2,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "Inactive",
+          "Active"
+        ]
+      }
+    ]
+  },
+  {
+    "reg": 11020,
+    "len": 2,
+    "name": "WiFi IP Address",
+    "format": "ipv4"
+  },
+  {
+    "reg": 11022,
+    "len": 2,
+    "name": "WiFi Gateway",
+    "format": "ipv4"
+  },
+  {
+    "reg": 11024,
+    "len": 2,
+    "name": "WiFi Subnet Mask",
+    "format": "ipv4"
+  },
+  {
+    "reg": 11026,
+    "name": "WiFi RSSI",
+    "signed": true,
+    "unit": "dBm",
+    "device_class": "signal_strength",
+    "notes": "Low byte of register",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 11027,
+    "len": 3,
+    "name": "WiFi MAC Address",
+    "format": "mac"
+  },
+  {
+    "reg": 11030,
+    "len": 3,
+    "name": "BLE MAC Address",
+    "format": "mac"
+  },
+  {
+    "reg": 11034,
+    "name": "Network Mode",
+    "mask": 255
+  },
+  {
+    "reg": 11035,
+    "name": "IoT Faults",
+    "len": 64,
+    "outputs": [
+      {
+        "name": "SPI Flash Fault",
+        "offset": 0,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "OK",
+          "Fault"
+        ]
+      },
+      {
+        "name": "EEPROM Fault",
+        "offset": 1,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "OK",
+          "Fault"
+        ]
+      },
+      {
+        "name": "Sub 1GHz Comm Timeout",
+        "offset": 2,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "OK",
+          "Fault"
+        ]
+      },
+      {
+        "name": "4G Module Comm Timeout",
+        "offset": 3,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "OK",
+          "Fault"
+        ]
+      },
+      {
+        "name": "Meter Comm Timeout",
+        "offset": 4,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "OK",
+          "Fault"
+        ]
+      },
+      {
+        "name": "ARM Comm Timeout",
+        "offset": 5,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "OK",
+          "Fault"
+        ]
+      },
+      {
+        "name": "RTC Fault",
+        "offset": 6,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "OK",
+          "Fault"
+        ]
+      },
+      {
+        "name": "Microinverter Shutdown",
+        "offset": 7,
+        "mask": 1,
+        "type": "enum",
+        "values": [
+          "OK",
+          "Fault"
+        ]
+      }
+    ]
+  },
+  {
+    "reg": 11041,
+    "len": 2,
+    "name": "4G IP Address",
+    "format": "ipv4"
+  },
+  {
+    "reg": 11047,
+    "name": "SIM Status",
+    "mask": 255,
+    "type": "enum",
+    "values": [
+      "Offline",
+      "Online"
+    ],
+    "notes": "1: Online"
+  },
+  {
+    "reg": 11052,
+    "len": 10,
+    "ascii": true,
+    "name": "IMEI Number"
+  },
+  {
+    "reg": 11062,
+    "len": 10,
+    "ascii": true,
+    "name": "IMSI Number"
+  },
+  {
+    "reg": 11072,
+    "len": 10,
+    "ascii": true,
+    "name": "ICCID Number"
+  },
+  {
+    "reg": 12002,
+    "name": "WiFi Config Flag",
+    "notes": "Bitfield, Used during network pairing"
+  },
+  {
+    "reg": 12003,
+    "len": 16,
+    "ascii": true,
+    "name": "Current SSID"
+  },
+  {
+    "reg": 12019,
+    "len": 32,
+    "ascii": true,
+    "name": "WiFi Password",
+    "notes": "SECURITY RISK: Exposes password in plain text"
+  },
+  {
+    "reg": 12163,
+    "name": "Extreme Weather Alert Mode",
+    "type": "enum",
+    "values": [
+      "Off",
+      "On"
+    ],
+    "notes": "0: OFF / 1: ON"
+  },
+  {
+    "reg": 12170,
+    "name": "Address Sorting Trigger",
+    "notes": "Write 1 to re-sort"
+  },
+  {
+    "reg": 12174,
+    "len": 2,
+    "name": "IoT Module Gateway IP",
+    "format": "ipv4"
+  },
+  {
+    "reg": 14000,
+    "len": 6,
+    "ascii": true,
+    "name": "HMI Model Name"
+  },
+  {
+    "reg": 14006,
+    "len": 4,
+    "ascii": true,
+    "name": "HMI Serial Number"
+  },
+  {
+    "reg": 14010,
+    "len": 32,
+    "name": "HMI Boot Version"
+  },
+  {
+    "reg": 14012,
+    "len": 32,
+    "name": "HMI Kernel Version"
+  },
+  {
+    "reg": 14014,
+    "len": 32,
+    "name": "HMI File System Version"
+  },
+  {
+    "reg": 14016,
+    "len": 32,
+    "name": "HMI UI Version"
+  },
+  {
+    "reg": 14018,
+    "len": 32,
+    "name": "HMI Base Version"
+  },
+  {
+    "reg": 15000,
+    "name": "PPS Charging Status",
+    "type": "enum",
+    "values": [
+      "Idle",
+      "Charging",
+      "Discharging"
+    ],
+    "notes": "0: Idle, 1: Charging, 2: Discharging"
+  },
+  {
+    "reg": 15001,
+    "len": 6,
+    "ascii": true,
+    "name": "PPS Model Name"
+  },
+  {
+    "reg": 15007,
+    "len": 64,
+    "name": "PPS Serial Number"
+  },
+  {
+    "reg": 15011,
+    "len": 32,
+    "name": "PPS Software Version"
+  },
+  {
+    "reg": 15013,
+    "len": 32,
+    "name": "PPS Charging Power",
+    "unit": "W",
+    "device_class": "power",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 15015,
+    "name": "PPS Charging Voltage",
+    "scale": 1,
+    "unit": "V",
+    "device_class": "voltage",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 15016,
+    "name": "PPS Charging Current",
+    "scale": 1,
+    "unit": "A",
+    "device_class": "current",
+    "state_class": "measurement"
+  },
+  {
+    "reg": 15017,
+    "len": 32,
+    "scale": 1,
+    "name": "PPS Total Discharge Energy",
+    "unit": "kWh",
+    "device_class": "energy",
+    "state_class": "total_increasing"
+  },
+  {
+    "reg": 15019,
+    "len": 32,
+    "scale": 1,
+    "name": "PPS Total Charge Energy",
+    "unit": "kWh",
+    "device_class": "energy",
+    "state_class": "total_increasing"
+  },
+  {
+    "reg": 1,
+    "name": "Unknown Reg 1",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 6,
+    "name": "Unknown Reg 6",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11001,
+    "name": "Unknown Reg 11001",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11007,
+    "name": "Unknown Reg 11007",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11008,
+    "name": "Unknown Reg 11008",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11010,
+    "name": "Unknown Reg 11010",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11011,
+    "name": "Unknown Reg 11011",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11015,
+    "name": "Unknown Reg 11015",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11021,
+    "name": "Unknown Reg 11021",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11023,
+    "name": "Unknown Reg 11023",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11025,
+    "name": "Unknown Reg 11025",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11028,
+    "name": "Unknown Reg 11028",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11029,
+    "name": "Unknown Reg 11029",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11031,
+    "name": "Unknown Reg 11031",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 11032,
+    "name": "Unknown Reg 11032",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12001,
+    "name": "Unknown Reg 12001",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12018,
+    "name": "Unknown Reg 12018",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12020,
+    "name": "Unknown Reg 12020",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12021,
+    "name": "Unknown Reg 12021",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12022,
+    "name": "Unknown Reg 12022",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12050,
+    "name": "Unknown Reg 12050",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12067,
+    "name": "Unknown Reg 12067",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12068,
+    "name": "Unknown Reg 12068",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12069,
+    "name": "Unknown Reg 12069",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12070,
+    "name": "Unknown Reg 12070",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12071,
+    "name": "Unknown Reg 12071",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12072,
+    "name": "Unknown Reg 12072",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12073,
+    "name": "Unknown Reg 12073",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12074,
+    "name": "Unknown Reg 12074",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12075,
+    "name": "Unknown Reg 12075",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12076,
+    "name": "Unknown Reg 12076",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12077,
+    "name": "Unknown Reg 12077",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12078,
+    "name": "Unknown Reg 12078",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12079,
+    "name": "Unknown Reg 12079",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 12161,
+    "name": "Unknown Reg 12161",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 14001,
+    "name": "Unknown Reg 14001",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 14002,
+    "name": "Unknown Reg 14002",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 14003,
+    "name": "Unknown Reg 14003",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 14007,
+    "name": "Unknown Reg 14007",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 14008,
+    "name": "Unknown Reg 14008",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 14011,
+    "name": "Unknown Reg 14011",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 14013,
+    "name": "Unknown Reg 14013",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 15039,
+    "name": "Unknown Reg 15039",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 15058,
+    "name": "Unknown Reg 15058",
+    "notes": "non-zero"
+  },
+  {
+    "reg": 15059,
+    "name": "Unknown Reg 15059",
+    "notes": "non-zero"
+  },
+  {
+    "bulk_read": {
+      "slave_id": 1,
+      "delay": 0.2,
+      "registers": [
+        {
+          "reg": 21000,
+          "name": "NODE_INFO: Block Header Version",
+          "notes": "Returns discovery process status/version"
+        },
+        {
+          "reg": 21001,
+          "name": "NODE_INFO: Total Node Count",
+          "notes": "node count"
+        },
+        {
+          "reg": 21001,
+          "name": "NODE_INFO: Total Node Count_block",
+          "type": "repeating_count",
+          "len": 4112,
+          "count_offset": 0,
+          "start_offset": 1,
+          "block_regs": 8,
+          "outputs": [
+            {
+              "reg_offset": 0,
+              "name": "NODE_INFO: Node Group",
+              "mask": 255,
+              "offset": 8
+            },
+            {
+              "reg_offset": 0,
+              "name": "NODE_INFO: Node Slave ID",
+              "mask": 255
+            },
+            {
+              "reg_offset": 1,
+              "name": "NODE_INFO: Node Slave Addr Group",
+              "mask": 255,
+              "offset": 8
+            },
+            {
+              "reg_offset": 1,
+              "name": "NODE_INFO: Node Parent ID",
+              "mask": 255
+            },
+            {
+              "reg_offset": 2,
+              "name": "NODE_INFO: Node Status",
+              "notes": "Bitflags: meshOnline, upgradeStatus, warnings, errors"
+            },
+            {
+              "reg_offset": 3,
+              "name": "NODE_INFO: Node SN",
+              "len": 64,
+              "no_word_swap": true
+            },
+            {
+              "reg_offset": 7,
+              "name": "NODE_INFO: Node Model ID"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

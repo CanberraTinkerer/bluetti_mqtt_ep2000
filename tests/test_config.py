@@ -12,6 +12,7 @@ from bluetti_mqtt.config import (
     load_env_file,
     load_json_config,
     parse_bool,
+    parse_schedules,
     resolve_config,
 )
 
@@ -155,6 +156,26 @@ class TestConfigResolution(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             resolve_config(args)
+
+    def test_parse_schedules(self):
+        self.assertEqual(
+            parse_schedules("10:/etc/bluetti-mqtt/realtime.json,900:/etc/bluetti-mqtt/medium.json"),
+            [(10, "/etc/bluetti-mqtt/realtime.json"), (900, "/etc/bluetti-mqtt/medium.json")],
+        )
+        # Windows drive letter preserved (split on first colon only)
+        self.assertEqual(
+            parse_schedules(r"15:C:\apps\realtime.json"),
+            [(15, r"C:\apps\realtime.json")],
+        )
+        # Fallback to single config + interval
+        self.assertEqual(
+            parse_schedules(None, default_config="legacy.json", default_interval=30),
+            [(30, "legacy.json")],
+        )
+        with self.assertRaises(ValueError):
+            parse_schedules("0:realtime.json")
+        with self.assertRaises(ValueError):
+            parse_schedules("missing_colon.json")
 
 
 
