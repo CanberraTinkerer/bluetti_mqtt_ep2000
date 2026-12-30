@@ -1607,17 +1607,35 @@ async def async_main():  # noqa: C901
     mqtt_client = None
     availability_topic = None
     ble_online = False
+    offline_delay_s = 1800
+    offline_timer_task: Optional[asyncio.Task] = None
+
+    async def _delayed_offline():
+        try:
+            await asyncio.sleep(offline_delay_s)
+            if not ble_online and not stop_event.is_set() and mqtt_client and availability_topic:
+                logging.warning(f"BLE offline for {offline_delay_s}s; publishing offline availability")
+                mqtt_client.publish(availability_topic, "offline", qos=1, retain=True)
+        except asyncio.CancelledError:
+            pass
 
     def publish_availability(online: bool):
-        nonlocal ble_online
+        nonlocal ble_online, offline_timer_task
         ble_online = online
-        if mqtt_client and availability_topic:
-            mqtt_client.publish(
-                availability_topic,
-                "online" if online else "offline",
-                qos=1,
-                retain=True,
-            )
+        if online:
+            if offline_timer_task and not offline_timer_task.done():
+                offline_timer_task.cancel()
+            offline_timer_task = None
+            if mqtt_client and availability_topic:
+                mqtt_client.publish(availability_topic, "online", qos=1, retain=True)
+        else:
+            if stop_event.is_set():
+                return
+            if offline_timer_task is None or offline_timer_task.done():
+                try:
+                    offline_timer_task = asyncio.get_running_loop().create_task(_delayed_offline())
+                except RuntimeError:
+                    pass
 
     try:
         device = None
@@ -1645,13 +1663,11 @@ async def async_main():  # noqa: C901
             mqtt_client = mqtt.Client()
             if args.mqtt_username:
                 mqtt_client.username_pw_set(args.mqtt_username, args.mqtt_password)
-            mqtt_client.will_set(availability_topic, "offline", qos=1, retain=True)
-
             def _on_mqtt_connect(client_obj, _userdata, _flags, rc):
-                if rc == 0:
+                if rc == 0 and ble_online:
                     client_obj.publish(
                         availability_topic,
-                        "online" if ble_online else "offline",
+                        "online",
                         qos=1,
                         retain=True,
                     )
@@ -1820,13 +1836,9 @@ async def async_main():  # noqa: C901
     except asyncio.CancelledError:
         print("Service shutting down...")
     finally:
+        if offline_timer_task and not offline_timer_task.done():
+            offline_timer_task.cancel()
         if mqtt_client:
-            if availability_topic:
-                try:
-                    info = mqtt_client.publish(availability_topic, "offline", qos=1, retain=True)
-                    info.wait_for_publish(timeout=2)
-                except Exception:
-                    pass
             mqtt_client.loop_stop()
             mqtt_client.disconnect()
             print("MQTT client disconnected.")
