@@ -942,10 +942,16 @@ def process_and_publish(command_info: Dict[str, Any], data: bytes, device_name: 
             base_value = struct.unpack('>f', swapped_data)[0]
             base_value = round(base_value, 3)
         elif output_format == 'ipv4':
-            octets = data if len(data) == 4 else [data[i] for i in range(1, len(data), 2)]
+            if len(data) == 4:
+                octets = (data[1], data[0], data[3], data[2])
+            else:
+                octets = [data[i] for i in range(1, len(data), 2)]
             base_value = '.'.join(map(str, octets))
         elif output_format == 'mac':
-            octets = data if len(data) == 6 else [data[i] for i in range(1, len(data), 2)]
+            if len(data) == 6:
+                octets = (data[1], data[0], data[3], data[2], data[5], data[4])
+            else:
+                octets = [data[i] for i in range(1, len(data), 2)]
             base_value = ':'.join(f'{o:02X}' for o in octets)
         elif is_ascii:
             base_value = bytes_to_ascii(data)
